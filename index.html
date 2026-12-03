@@ -414,7 +414,7 @@ tr:last-child td { border-bottom: none; }
 
 <div class="card">
 <h2>Gerçek Aylık Toplam Kasa</h2>
-<div class="grid grid-3">
+<div class="grid grid-4">
 <div>
 <div class="total-label">Bu Ay Toplam</div>
 <div class="total-display" style="color:var(--success);" id="monthlyTotal">0.00 TL</div>
@@ -426,6 +426,10 @@ tr:last-child td { border-bottom: none; }
 <div>
 <div class="total-label">Kalan Gün</div>
 <div class="total-display" id="remainingDays">0</div>
+</div>
+<div>
+<div class="total-label">Ay Sonu Tahmini</div>
+<div class="total-display" id="monthEndEstimate">0.00 TL</div>
 </div>
 </div>
 </div>
@@ -453,9 +457,54 @@ tr:last-child td { border-bottom: none; }
 <div class="exchange-rate"><span class="pair">TRY/RUB</span><span class="rate" id="rate-tryrub">Yükleniyor...</span><span class="change" id="change-tryrub"></span></div>
 </div>
 <div style="margin-top:12px;display:flex;gap:8px;">
-<button class="btn btn-secondary btn-sm" onclick="fetchExchangeRates()">Yenile</button>
+<button class="btn btn-secondary btn-sm" onclick="fetchExchangeRates()">Kurları Yenile</button>
 <span style="font-size:0.75rem;color:var(--text-muted);align-self:center;" id="lastUpdate"></span>
 </div>
+</div>
+
+<div class="card" style="flex:1;min-width:300px;">
+<h2>Canlı Kur Hesaplayıcı (Çevirici)</h2>
+<div class="grid grid-4" style="margin-bottom:12px;">
+<div>
+<label>TRY (TL)</label>
+<input type="number" step="0.01" id="conv-try" placeholder="0.00" oninput="convertCurrency('try')">
+</div>
+<div>
+<label>USD</label>
+<input type="number" step="0.01" id="conv-usd" placeholder="0.00" oninput="convertCurrency('usd')">
+</div>
+<div>
+<label>EUR</label>
+<input type="number" step="0.01" id="conv-eur" placeholder="0.00" oninput="convertCurrency('eur')">
+</div>
+<div>
+<label>RUB</label>
+<input type="number" step="0.01" id="conv-rub" placeholder="0.00" oninput="convertCurrency('rub')">
+</div>
+</div>
+<div style="font-size:0.7rem;color:var(--text-muted);">Herhangi bir kutuya yazın, diğerleri canlı kurlardan hesaplanır.</div>
+</div>
+</div>
+
+<div class="section-row">
+<div class="card" style="flex:1;min-width:300px;">
+<h2>Günlük Kasa Ruble Raporu</h2>
+<div class="grid grid-2" style="margin-bottom:12px;">
+<div>
+<div class="total-label">Bugünkü TL → RUB</div>
+<div class="total-display" id="dailyTryRub">0.00 RUB</div>
+</div>
+<div>
+<div class="total-label">Bu Ay Toplam TL → RUB</div>
+<div class="total-display" id="monthlyTryRub">0.00 RUB</div>
+</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn btn-primary whatsapp-btn" onclick="sendDailyRubleReport()">WhatsApp'ta Paylaş</button>
+<button class="btn btn-secondary" onclick="copyDailyRubleReport()">Kopyala</button>
+<button class="btn btn-secondary btn-sm" onclick="updateDailyRubleReport()">Yenile</button>
+</div>
+<textarea id="dailyRubleReport" rows="6" class="hidden" placeholder="Rapor içeriği..."></textarea>
 </div>
 
 <div class="card" style="flex:1;min-width:300px;">
@@ -473,46 +522,34 @@ tr:last-child td { border-bottom: none; }
 <div class="tab-panel" id="tab-komisyon" role="tabpanel">
 <div class="section-row">
 <div class="card">
-<h2>Komisyon Yüzde Hesaplayıcı</h2>
+<h2>Al-Sat Kar &amp; Komisyon (M / TL)</h2>
 <div class="grid grid-2" style="margin-bottom:12px;">
-<div><label>Toplam Tutar</label><input type="number" step="0.01" id="commissionTotal" placeholder="0.00"></div>
-<div><label>Komisyon %</label><input type="number" step="0.01" id="commissionRate" placeholder="10"></div>
+<div><label>Alis Birim Fiyati (M / TL)</label><input type="number" step="0.0001" id="buyPrice" placeholder="0.00"></div>
+<div><label>Satis Birim Fiyati (M / TL)</label><input type="number" step="0.0001" id="sellPrice" placeholder="0.00"></div>
+<div><label>Adet / Miktar</label><input type="number" step="0.0001" id="tradeQty" placeholder="0"></div>
+<div><label>Komisyon %</label><input type="number" step="0.01" id="tradeCommission" placeholder="0.10"></div>
 </div>
-<div class="grid grid-3">
+<div class="grid grid-2">
 <div>
-<div class="total-label">Komisyon Tutarı</div>
-<div class="total-display" id="commissionAmount">0.00</div>
+<div class="total-label">Toplam Alis</div>
+<div class="total-display" id="totalBuy">0.00</div>
+<div class="total-label" style="margin-top:4px;">TL</div>
 </div>
 <div>
-<div class="total-label">Net Tutun</div>
-<div class="total-display" style="color:var(--success);" id="netAmount">0.00</div>
+<div class="total-label">Toplam Satis</div>
+<div class="total-display" id="totalSell">0.00</div>
+<div class="total-label" style="margin-top:4px;">TL</div>
 </div>
 <div>
-<div class="total-label">Brüt Hesapla</div>
-<div><button class="btn btn-secondary" style="width:100%" onclick="calculateReverse()">Ters Hesapla</button></div>
+<div class="total-label">Kesilen Komisyon</div>
+<div class="total-display" id="totalCommission">0.00</div>
+<div class="total-label" style="margin-top:4px;">TL</div>
 </div>
+<div>
+<div class="total-label">NET KAR</div>
+<div class="total-display" style="color:var(--success);" id="netProfitTL">0.00 TL</div>
+<div class="total-display" style="color:var(--accent);font-size:1rem;margin-top:4px;" id="netProfitM">0.00 M</div>
 </div>
-<div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:6px;">
-<label>Ters Hesaplama: Net tutar biliniyorsa brüt ve komisyon bulunur</label>
-<div class="row" style="margin-top:8px;">
-<div><label>Net Tutar</label><input type="number" step="0.01" id="reverseNet" placeholder="0.00"></div>
-<div><label>Komisyon %</label><input type="number" step="0.01" id="reverseRate" placeholder="10"></div>
-<div style="flex:none;"><button class="btn btn-primary" onclick="calculateReverse()">Hesapla</button></div>
-</div>
-<div class="grid grid-2" style="margin-top:8px;">
-<div><div class="total-label">Brüt Tutar</div><div class="total-display" id="reverseGross">0.00</div></div>
-<div><div class="total-label">Komisyon</div><div class="total-display" id="reverseCommission">0.00</div></div>
-</div>
-</div>
-</div>
-
-<div class="card">
-<h2>Komisyon Geçmişi</h2>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Tarih</th><th>Toplam</th><th>%</th><th>Komisyon</th><th>Net</th></tr></thead>
-<tbody id="commissionHistory"></tbody>
-</table>
 </div>
 </div>
 </div>
@@ -986,12 +1023,15 @@ function renderCash() {
   const monthItems = cashData.filter(c => c.date.startsWith(thisMonth));
   const total = monthItems.reduce((s, c) => s + c.amount, 0);
   const daysInMonth = new Date(today.split('-')[0], today.split('-')[1], 0).getDate();
-  const currentDay = new Date().getDate();
-  const avg = monthItems.length ? total / monthItems.length : 0;
+  const distinctDays = new Set(monthItems.map(c => c.date)).size;
+  const remainingDays = Math.max(0, daysInMonth - distinctDays);
+  const avg = distinctDays ? total / distinctDays : 0;
+  const monthEnd = avg * daysInMonth;
 
   $('monthlyTotal').textContent = formatTRY(total);
   $('dailyAvg').textContent = formatTRY(avg);
-  $('remainingDays').textContent = Math.max(0, daysInMonth - currentDay);
+  $('remainingDays').textContent = remainingDays;
+  $('monthEndEstimate').textContent = formatTRY(monthEnd);
 
   $('cashTableBody').innerHTML = [...cashData].sort((a,b)=>b.date.localeCompare(a.date)).map(c => `
     <tr>
@@ -1000,6 +1040,8 @@ function renderCash() {
       <td><button class="btn btn-danger btn-sm" onclick="deleteCash(${cashData.indexOf(c)})">Sil</button></td>
     </tr>
   `).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px;">Kayıt yok</td></tr>';
+
+  updateDailyRubleReport();
 }
 
 function addCash() {
@@ -1035,20 +1077,41 @@ function undoCash() {
 
 // ===== DÖVİZ =====
 async function fetchExchangeRates() {
-  try {
-    const res = await fetch('https://api.exchangerate.host/latest?base=USD&symbols=TRY,RUB,EUR');
-    const data = await res.json();
-    const usdtry = data.rates.TRY;
-    const eurtry = data.rates.TRY / data.rates.EUR;
-    const tryrub = data.rates.RUB / data.rates.TRY;
+  const setRates = (rates) => {
+    const usdtry = rates.TRY;
+    const eurtry = rates.EUR ? rates.TRY / rates.EUR : null;
+    const tryrub = rates.RUB ? rates.RUB / rates.TRY : null;
 
-    $('rate-usdtry').textContent = formatNum(usdtry, 4);
-    $('rate-eurtry').textContent = formatNum(eurtry, 4);
-    $('rate-tryrub').textContent = formatNum(tryrub, 4);
+    $('rate-usdtry').textContent = usdtry != null ? formatNum(usdtry, 4) : '-';
+    $('rate-eurtry').textContent = eurtry != null ? formatNum(eurtry, 4) : '-';
+    $('rate-tryrub').textContent = tryrub != null ? formatNum(tryrub, 4) : '-';
 
     window.exchangeRates = {usdtry, eurtry, tryrub};
     $('lastUpdate').textContent = `Son güncelleme: ${new Date().toLocaleTimeString('tr-TR')}`;
+    updateDailyRubleReport();
+  };
+
+  try {
+    let rates = null;
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      if (data && data.rates && data.rates.TRY) rates = data.rates;
+    } catch (e) { console.warn('open.er-api başarısız', e); }
+
+    if (!rates) {
+      const res = await fetch('https://api.frankfurter.app/latest?from=USD');
+      const data = await res.json();
+      if (data && data.rates && data.rates.TRY) rates = data.rates;
+    }
+
+    if (!rates) throw new Error('Kurlar alınamadı');
+    setRates(rates);
   } catch (e) {
+    $('rate-usdtry').textContent = '-';
+    $('rate-eurtry').textContent = '-';
+    $('rate-tryrub').textContent = '-';
+    $('lastUpdate').textContent = 'Son güncelleme: alınamadı';
     showToast('Kurlar alınamadı', true);
     console.error(e);
   }
@@ -1083,40 +1146,106 @@ function sendWhatsAppReport() {
   window.open(`https://wa.me/?text=${text}`, '_blank');
 }
 
-// ===== KOMİSYON =====
-function calculateCommission() {
-  const total = +$('commissionTotal').value || 0;
-  const rate = +$('commissionRate').value || 0;
-  const commission = total * rate / 100;
-  const net = total - commission;
-  $('commissionAmount').textContent = formatNum(commission, 2);
-  $('netAmount').textContent = formatNum(net, 2);
+// ===== DÖVİZ ÇEVİRİCİ =====
+function convertCurrency(from) {
+  const rates = window.exchangeRates || {};
+  if (!rates.usdtry || !rates.eurtry || !rates.tryrub) return;
+
+  const usdtry = rates.usdtry;
+  const eurtry = rates.eurtry;
+  const tryrub = rates.tryrub;
+
+  let tryVal = 0;
+  if (from === 'try') {
+    tryVal = +$('conv-try').value || 0;
+  } else if (from === 'usd') {
+    const usd = +$('conv-usd').value || 0;
+    tryVal = usd * usdtry;
+  } else if (from === 'eur') {
+    const eur = +$('conv-eur').value || 0;
+    tryVal = eur * eurtry;
+  } else if (from === 'rub') {
+    const rub = +$('conv-rub').value || 0;
+    tryVal = rub / tryrub;
+  }
+
+  if (from !== 'try') $('conv-try').value = tryVal.toFixed(2);
+  if (from !== 'usd') $('conv-usd').value = (tryVal / usdtry).toFixed(2);
+  if (from !== 'eur') $('conv-eur').value = (tryVal / eurtry).toFixed(2);
+  if (from !== 'rub') $('conv-rub').value = (tryVal * tryrub).toFixed(2);
 }
 
-function calculateReverse() {
-  const net = +$('reverseNet').value || 0;
-  const rate = +$('reverseRate').value || 0;
-  if(!net || !rate) return;
-  const gross = net / (1 - rate/100);
-  const commission = gross - net;
-  $('reverseGross').textContent = formatNum(gross, 2);
-  $('reverseCommission').textContent = formatNum(commission, 2);
+// ===== GÜNLÜK KASA RUBLE RAPORU =====
+function updateDailyRubleReport() {
+  const rates = window.exchangeRates || {};
+  if (!rates.tryrub) {
+    $('dailyTryRub').textContent = 'Kur yok';
+    $('monthlyTryRub').textContent = 'Kur yok';
+    return;
+  }
+
+  const today = todayISO();
+  const todayTotal = cashData.filter(c => c.date === today).reduce((s, c) => s + c.amount, 0);
+  const thisMonth = today.slice(0, 7);
+  const monthTotal = cashData.filter(c => c.date.startsWith(thisMonth)).reduce((s, c) => s + c.amount, 0);
+
+  const tryrub = rates.tryrub;
+  const dailyRub = todayTotal * tryrub;
+  const monthlyRub = monthTotal * tryrub;
+
+  $('dailyTryRub').textContent = formatNum(dailyRub, 2) + ' RUB';
+  $('monthlyTryRub').textContent = formatNum(monthlyRub, 2) + ' RUB';
+
+  // Raporu textarea'ya da yaz (WhatsApp/kopyala için)
+  let report = `📊 *Günlük Kasa Ruble Raporu - ${today}*\n\n`;
+  report += `💱 Kur: 1 TRY = ${tryrub.toFixed(4)} RUB\n\n`;
+  report += `💰 *Bugünkü Toplam*\n`;
+  report += `• ${formatTRY(todayTotal)} = ${formatNum(dailyRub, 2)} RUB\n\n`;
+  report += `📅 *Bu Ay Toplam*\n`;
+  report += `• ${formatTRY(monthTotal)} = ${formatNum(monthlyRub, 2)} RUB\n`;
+  $('dailyRubleReport').value = report;
 }
 
-function renderCommissionHistory() {
-  $('commissionHistory').innerHTML = [...commissionData].sort((a,b)=>b.date.localeCompare(a.date)).map(c => `
-    <tr>
-      <td>${c.date}</td>
-      <td>${formatTRY(c.total)}</td>
-      <td>%${c.rate}</td>
-      <td>${formatTRY(c.commission)}</td>
-      <td>${formatTRY(c.net)}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">Kayıt yok</td></tr>';
+function sendDailyRubleReport() {
+  const text = encodeURIComponent($('dailyRubleReport').value || '');
+  if (!text) return showToast('Önce raporu yenileyin', true);
+  window.open(`https://wa.me/?text=${text}`, '_blank');
 }
 
-$('commissionTotal').addEventListener('input', calculateCommission);
-$('commissionRate').addEventListener('input', calculateCommission);
+function copyDailyRubleReport() {
+  const text = $('dailyRubleReport').value;
+  if (!text) return showToast('Önce raporu yenileyin', true);
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Rapor kopyalandı');
+  }).catch(() => {
+    showToast('Kopyalama başarısız', true);
+  });
+}
+
+// ===== KOMİSYON (Al-Sat Kar) =====
+function calculateTrade() {
+  const buy = +$('buyPrice').value || 0;
+  const sell = +$('sellPrice').value || 0;
+  const qty = +$('tradeQty').value || 0;
+  const rate = +$('tradeCommission').value || 0;
+
+  const totalBuy = buy * qty;
+  const totalSell = sell * qty;
+  const commission = totalSell * rate / 100;
+  const netTL = totalSell - commission - totalBuy;
+  const netM = sell ? netTL / sell : 0;
+
+  $('totalBuy').textContent = formatNum(totalBuy, 2);
+  $('totalSell').textContent = formatNum(totalSell, 2);
+  $('totalCommission').textContent = formatNum(commission, 2);
+  $('netProfitTL').textContent = formatTRY(netTL);
+  $('netProfitTL').style.color = netTL >= 0 ? 'var(--success)' : 'var(--danger)';
+  $('netProfitM').textContent = formatNum(netM, 4) + ' M';
+}
+
+['buyPrice','sellPrice','tradeQty','tradeCommission'].forEach(id => {
+  $(id).addEventListener('input', calculateTrade);
+});
 
 // ===== YAPILACAKLAR =====
 function renderTodos() {
@@ -1208,8 +1337,7 @@ function renderAll() {
   renderNutrition();
   renderCash();
   fetchExchangeRates();
-  calculateCommission();
-  renderCommissionHistory();
+  calculateTrade();
   renderTodos();
 }
 
