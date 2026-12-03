@@ -642,7 +642,7 @@ function load(key, defaultVal = []) {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? defaultVal; }
   catch { return defaultVal; }
 }
-function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); syncToServer(); }
 
 let nutritionData = load(STORAGE_KEYS.nutrition);
 let cashData = load(STORAGE_KEYS.cash);
@@ -2258,6 +2258,7 @@ async function initApp() {
   try {
     await loadStateFromServer();
     renderAll();
+    syncToServer();
     const panels = document.querySelectorAll('.tab-panel');
     const hasActive = Array.from(panels).some(p => p.classList.contains('active'));
     if (!hasActive && panels.length > 0) {
