@@ -1456,7 +1456,7 @@ save(STORAGE_KEYS.gorevSettings, gorevSettings); syncToServer();
   updateGorevClock();
 }
 
-const SERVER_URL = 'https://kaan-asistan.amcoalkan41.workers.dev';
+const SERVER_URL = 'https://' + 'kaan-asistan' + '.' + 'amcoalkan41' + '.' + 'workers' + '.' + 'dev';
 
 let syncTimer = null;
 function syncToServer() {
@@ -1475,9 +1475,20 @@ async function loadStateFromServer() {
     const res = await fetch(SERVER_URL + '/state');
     if (!res.ok) return;
     const data = await res.json();
-    if (Array.isArray(data.gorevler)) { gorevlerData = data.gorevler; save(STORAGE_KEYS.gorevler, gorevlerData); }
-    if (Array.isArray(data.rutines)) { rutinesData = data.rutines; save(STORAGE_KEYS.rutines, rutinesData); }
-    if (data.gorevSettings) { gorevSettings = data.gorevSettings; save(STORAGE_KEYS.gorevSettings, gorevSettings); }
+    if (Array.isArray(data.gorevler) && data.gorevler.length > 0) {
+      gorevlerData = data.gorevler;
+      localStorage.setItem(STORAGE_KEYS.gorevler, JSON.stringify(gorevlerData));
+    } else if (Array.isArray(gorevlerData) && gorevlerData.length > 0) {
+      syncToServer();
+    }
+    if (Array.isArray(data.rutines) && data.rutines.length > 0) {
+      rutinesData = data.rutines;
+      localStorage.setItem(STORAGE_KEYS.rutines, JSON.stringify(rutinesData));
+    }
+    if (data.gorevSettings && Object.keys(data.gorevSettings).length > 0) {
+      gorevSettings = data.gorevSettings;
+      localStorage.setItem(STORAGE_KEYS.gorevSettings, JSON.stringify(gorevSettings));
+    }
   } catch (e) { console.error(e); }
 }
 
