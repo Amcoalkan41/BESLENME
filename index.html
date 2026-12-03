@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Paneli</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #58a6ff;
+  --accent-hover: #79b8ff;
+  --success: #3fb950;
+  --danger: #f85149;
+  --warning: #d29922;
+  --purple: #a371f7;
+  --input-bg: #0d1117;
+  --card-bg: #161b22;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+
+h1 { font-size: 1.5rem; font-weight: 600; }
+
+.tabs {
+  display: flex; gap: 4px; border-bottom: 1px solid var(--border);
+  margin-bottom: 24px; overflow-x: auto;
+}
+
+.tab {
+  padding: 10px 16px; background: transparent; border: none; color: var(--text-muted);
+  font-size: 0.875rem; font-weight: 500; cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; transition: all 0.15s;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.15s; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px; margin-bottom: 16px;
+}
+
+.card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+.grid { display: grid; gap: 12px; min-width: 0; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-auto { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+label { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+input, select, textarea {
+  width: 100%; max-width: 100%; min-width: 0; background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 0.875rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+input::placeholder { color: var(--text-muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 16px; border-radius: 6px; font-size: 0.875rem; font-weight: 500;
+  cursor: pointer; border: 1px solid transparent; transition: all 0.15s;
+}
+
+.btn-primary { background: var(--accent); color: #0d1117; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg-tertiary); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-success { background: var(--success); color: white; }
+.btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+.btn-ghost { background: transparent; color: var(--text-muted); }
+.btn-ghost:hover { color: var(--text); background: var(--bg-tertiary); }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.row > * { flex: 1; min-width: 120px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+tr:hover td { background: var(--bg-tertiary); }
+tr:last-child td { border-bottom: none; }
+
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+.badge-green { background: rgba(63, 185, 80, 0.15); color: var(--success); }
+.badge-red { background: rgba(248, 81, 73, 0.15); color: var(--danger); }
+.badge-yellow { background: rgba(210, 153, 34, 0.15); color: var(--warning); }
+.badge-purple { background: rgba(163, 113, 247, 0.15); color: var(--purple); }
+
+.quick-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-btn { padding: 6px 10px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 0.75rem; cursor: pointer; transition: all 0.15s; }
+.quick-btn:hover { background: var(--accent); color: #0d1117; border-color: var(--accent); }
+
+.todo-item { display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; }
+.todo-item.completed .todo-text { text-decoration: line-through; color: var(--text-muted); }
+.todo-text { flex: 1; font-size: 0.875rem; }
+
+.exchange-rate { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; }
+.exchange-rate .pair { font-weight: 600; font-size: 0.875rem; }
+.exchange-rate .rate { font-family: monospace; font-size: 0.875rem; color: var(--accent); }
+.exchange-rate .change { font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; }
+.change-up { background: rgba(63, 185, 80, 0.15); color: var(--success); }
+.change-down { background: rgba(248, 81, 73, 0.15); color: var(--danger); }
+
+.section-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.section-row > .card { flex: 1; min-width: 280px; }
+
+.total-display { font-size: 1.5rem; font-weight: 700; color: var(--accent); font-family: monospace; }
+.total-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+
+.history-list { max-height: 300px; overflow-y: auto; }
+.history-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; }
+.history-item:last-child { border-bottom: none; }
+.history-info { display: flex; flex-direction: column; gap: 2px; }
+.history-date { font-size: 0.7rem; color: var(--text-muted); }
+
+.whatsapp-btn { background: #25D366; color: white; }
+.whatsapp-btn:hover { opacity: 0.9; }
+
+.hidden { display: none !important; }
+
+/* ===== Beslenme (profesyonel) ===== */
+.nutri-hero { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+.nutri-section-title { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted); margin:14px 0 8px; font-weight:600; }
+.quick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+.quick-card { position:relative; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; cursor:pointer; transition:all .15s; text-align:left; }
+.quick-card:hover { border-color:var(--accent); background:var(--bg-tertiary); transform:translateY(-1px); }
+.qc-del { position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:50%; border:none; background:var(--bg-tertiary); color:var(--text-muted); cursor:pointer; font-size:0.7rem; line-height:1; display:flex; align-items:center; justify-content:center; padding:0; transition:all .15s; }
+.qc-del:hover { background:var(--danger); color:#fff; }
+.quick-search { max-width:150px; margin-left:auto; padding:4px 8px; font-size:0.75rem; }
+.quick-card .qc-name { font-size:0.8rem; font-weight:600; }
+.quick-card .qc-amt { font-size:0.72rem; color:var(--accent); font-family:monospace; margin-top:1px; }
+.quick-card .qc-cal { font-size:0.68rem; color:var(--text-muted); margin-top:2px; }
+
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+.stat { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+.stat .s-label { font-size:0.66rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; }
+.stat .s-value { font-size:1.15rem; font-weight:700; font-family:monospace; line-height:1.2; }
+.stat .s-unit { font-size:0.68rem; color:var(--text-muted); }
+
+.micro-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:6px; }
+.micro { display:flex; justify-content:space-between; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:0.75rem; }
+.micro .m-name { color:var(--text-muted); }
+.micro .m-val { font-family:monospace; font-weight:600; }
+
+.gauge-wrap { margin-top:12px; }
+.gauge-bar { height:14px; border-radius:7px; background:var(--bg-tertiary); overflow:hidden; }
+.gauge-fill { height:100%; width:0%; transition:width .4s ease, background .4s; }
+.gauge-scale { display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text-muted); margin-top:4px; }
+
+.alert { display:flex; gap:8px; align-items:flex-start; padding:10px 12px; border-radius:8px; margin-top:12px; font-size:0.8rem; border:1px solid; line-height:1.4; }
+.alert-ok { background:rgba(63,185,80,.12); border-color:rgba(63,185,80,.4); color:var(--success); }
+.alert-warn { background:rgba(210,153,34,.12); border-color:rgba(210,153,34,.4); color:var(--warning); }
+.alert-danger { background:rgba(248,81,73,.12); border-color:rgba(248,81,73,.4); color:var(--danger); }
+
+/* ===== Hedef ilerleme & performans ===== */
+.goal-list { display:grid; gap:12px; }
+.goal-row { }
+.goal-head { display:flex; justify-content:space-between; align-items:baseline; font-size:0.8rem; margin-bottom:5px; }
+.goal-name { font-weight:600; }
+.goal-vals { color:var(--text-muted); font-family:monospace; font-size:0.72rem; }
+.goal-bar { height:13px; border-radius:7px; background:var(--bg-tertiary); overflow:hidden; }
+.goal-fill { height:100%; width:0%; border-radius:7px; transition:width .45s ease, background .3s; }
+.goal-fill.over { background:repeating-linear-gradient(45deg,var(--danger),var(--danger) 6px,#b91c1c 6px,#b91c1c 12px) !important; }
+
+.score-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.score-card { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px; }
+.score-card .sc-title { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); font-weight:600; }
+.score-card .sc-value { font-size:2rem; font-weight:800; font-family:monospace; line-height:1.1; margin:4px 0 8px; }
+.score-card .sc-bar { height:10px; border-radius:5px; background:var(--bg-tertiary); overflow:hidden; }
+.score-card .sc-fill { height:100%; width:0%; border-radius:5px; transition:width .45s ease, background .3s; }
+.score-card .sc-note { font-size:0.7rem; color:var(--text-muted); margin-top:8px; min-height:1.2em; }
+
+.warn-list { display:grid; gap:6px; margin-top:4px; }
+.warn-chip { display:flex; gap:8px; align-items:center; font-size:0.78rem; padding:6px 10px; border-radius:6px; background:rgba(210,153,34,.12); border:1px solid rgba(210,153,34,.35); color:var(--warning); }
+.warn-chip.crit { background:rgba(248,81,73,.12); border-color:rgba(248,81,73,.4); color:var(--danger); }
+
+.search-results { max-height:280px; overflow-y:auto; margin-top:8px; }
+.search-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 4px; border-bottom:1px solid var(--border); font-size:0.78rem; }
+.search-item:last-child { border-bottom:none; }
+.search-item .si-name { font-weight:600; }
+.search-item .si-sub { font-size:0.68rem; color:var(--text-muted); margin-top:1px; }
+.search-empty { text-align:center; color:var(--text-muted); padding:16px; font-size:0.8rem; }
+
+.form-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+.form-grid label { margin-bottom:3px; }
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px; padding: 12px 20px;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 1000; animation: slideIn 0.2s;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Web Paneli</h1>
+<div style="display:flex;gap:8px;">
+<button class="btn btn-secondary btn-sm" onclick="exportData()">Yedek Al</button>
+<button class="btn btn-secondary btn-sm" onclick="importData()">Yükle</button>
+</div>
+</header>
+
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" data-tab="beslenme">Beslenme</button>
+<button class="tab" role="tab" data-tab="kasa">Günlük Kasa</button>
+<button class="tab" role="tab" data-tab="doviz">Döviz Kurları</button>
+<button class="tab active" role="tab" data-tab="gorevler">Günlük Görevler ve Verimlilik</button>
+</div>
+
+<!-- BESLENME -->
+<div class="tab-panel" id="tab-beslenme" role="tabpanel">
+
+  <div class="card">
+    <div class="nutri-hero">
+      <div style="flex:1;min-width:160px;">
+        <label>Tarih</label>
+        <input type="date" id="nutritionDate">
+      </div>
+      <div style="flex:1;min-width:160px;">
+        <label>İnsülin Direnci (HOMA-IR)</label>
+        <input type="number" step="0.1" id="insulinResistance" placeholder="Örn: 2.5">
+      </div>
+      <div style="flex:none;display:flex;gap:8px;">
+        <button class="btn btn-secondary" onclick="undoFood()">↶ Geri Al</button>
+        <button class="btn btn-danger" onclick="resetDay()">Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Günlük Hedef İlerleme Barları</h2>
+    <div class="goal-list" id="macroGoals"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧪 Vitamin &amp; Mineral Hedefleri <span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;">(Erkeklik Hormonu · Vücut · Beyin)</span></h2>
+    <div class="goal-list" id="microGoals"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧠 Canlı Performans Skorları</h2>
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="sc-title">Beyin Hızı ve Odaklanma</div>
+        <div class="sc-value" id="brainScore">0%</div>
+        <div class="sc-bar"><div class="sc-fill" id="brainBar"></div></div>
+        <div class="sc-note" id="brainNote"></div>
+      </div>
+      <div class="score-card">
+        <div class="sc-title">Testosteron &amp; Enerji Destek</div>
+        <div class="sc-value" id="testoScore">0%</div>
+        <div class="sc-bar"><div class="sc-fill" id="testoBar"></div></div>
+        <div class="sc-note" id="testoNote"></div>
+      </div>
+    </div>
+    <div id="mineralAlert"></div>
+  </div>
+
+  <div class="section-row">
+    <div style="flex:1;min-width:320px;">
+      <div class="card">
+        <h2>⚡ Hızlı Ekleme <span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;">(USDA resmi 100g değerleri)</span>
+          <input type="text" id="quickSearch" class="quick-search" placeholder="Filtrele..." oninput="renderQuickFoods()">
+        </h2>
+        <div class="quick-grid" id="quickFoods"></div>
+      </div>
+
+      <div class="card">
+        <h2>🌐 Canlı Besin Ara <span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;">(OpenFoodFacts)</span></h2>
+        <div class="row">
+          <div style="flex:3;"><input type="text" id="offSearch" placeholder="Örn: yulaf, süt, muz, ekmek..."></div>
+          <div style="flex:none;"><button class="btn btn-primary" onclick="searchOpenFoodFacts()">Ara</button></div>
+        </div>
+        <div class="search-results" id="offResults"><div class="search-empty">Arama terimi yazıp "Ara"ya basın.</div></div>
+      </div>
+
+      <div class="card">
+        <h2>✍️ Manuel Besin Ekle</h2>
+        <div class="form-grid">
+          <div><label>Besin Adı</label><input type="text" id="foodName" placeholder="Örn: Yumurta"></div>
+          <div><label>Miktar (g/ml)</label><input type="number" step="0.1" id="foodAmount" placeholder="100"></div>
+          <div><label>Kalori (kcal)</label><input type="number" step="0.1" id="foodCal" placeholder="155"></div>
+          <div><label>Protein (g)</label><input type="number" step="0.1" id="foodProtein" placeholder="13"></div>
+          <div><label>Yağ (g)</label><input type="number" step="0.1" id="foodFat" placeholder="11"></div>
+          <div><label>Karbonhidrat (g)</label><input type="number" step="0.1" id="foodCarb" placeholder="1"></div>
+          <div><label>Şeker (g)</label><input type="number" step="0.1" id="foodSugar" placeholder="0"></div>
+          <div><label>Lif (g)</label><input type="number" step="0.1" id="foodFiber" placeholder="0"></div>
+          <div><label>Su (ml)</label><input type="number" step="0.1" id="foodWater" placeholder="0"></div>
+          <div><label>Tuz (g)</label><input type="number" step="0.1" id="foodSalt" placeholder="0"></div>
+          <div><label>Çinko (mg)</label><input type="number" step="0.1" id="foodZinc" placeholder="0"></div>
+          <div><label>Magnezyum (mg)</label><input type="number" step="0.1" id="foodMagnesium" placeholder="0"></div>
+          <div><label>Potasyum (mg)</label><input type="number" step="0.1" id="foodPotassium" placeholder="0"></div>
+          <div><label>Demir (mg)</label><input type="number" step="0.1" id="foodIron" placeholder="0"></div>
+          <div><label>B6 (mg)</label><input type="number" step="0.1" id="foodB6" placeholder="0"></div>
+          <div><label>B12 (µg)</label><input type="number" step="0.1" id="foodB12" placeholder="0"></div>
+          <div><label>E Vitamini (mg)</label><input type="number" step="0.1" id="foodVitE" placeholder="0"></div>
+          <div><label>D3 Vitamini (IU)</label><input type="number" step="0.1" id="foodD3" placeholder="0"></div>
+          <div><label>Kafein (mg)</label><input type="number" step="0.1" id="foodCaffeine" placeholder="0"></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="addFood()">Besin Ekle</button>
+          <button class="btn btn-secondary" onclick="addToQuickFoods()">Hızlı Eklemeye Kaydet</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:320px;">
+      <div class="card">
+        <h2>📊 Günlük Özet</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="s-label">Kalori</div><div class="s-value" id="totalCal">0</div><div class="s-unit">kcal</div></div>
+          <div class="stat"><div class="s-label">Protein</div><div class="s-value" id="totalProtein">0</div><div class="s-unit">g</div></div>
+          <div class="stat"><div class="s-label">Yağ</div><div class="s-value" id="totalFat">0</div><div class="s-unit">g</div></div>
+          <div class="stat"><div class="s-label">Karbonhidrat</div><div class="s-value" id="totalCarb">0</div><div class="s-unit">g</div></div>
+          <div class="stat"><div class="s-label">Lif</div><div class="s-value" id="totalFiber">0</div><div class="s-unit">g</div></div>
+          <div class="stat"><div class="s-label">Su</div><div class="s-value" id="totalWater">0</div><div class="s-unit">ml</div></div>
+          <div class="stat"><div class="s-label">Tuz</div><div class="s-value" id="totalSalt">0</div><div class="s-unit">g</div></div>
+          <div class="stat"><div class="s-label">Şeker</div><div class="s-value" id="totalSugar">0</div><div class="s-unit">g</div></div>
+        </div>
+        <div class="nutri-section-title">Vitamin &amp; Mineral</div>
+        <div class="micro-grid">
+          <div class="micro"><span class="m-name">Çinko</span><span class="m-val" id="totalZinc">0 mg</span></div>
+          <div class="micro"><span class="m-name">Magnezyum</span><span class="m-val" id="totalMagnesium">0 mg</span></div>
+          <div class="micro"><span class="m-name">Potasyum</span><span class="m-val" id="totalPotassium">0 mg</span></div>
+          <div class="micro"><span class="m-name">Demir</span><span class="m-val" id="totalIron">0 mg</span></div>
+          <div class="micro"><span class="m-name">B6</span><span class="m-val" id="totalB6">0 mg</span></div>
+          <div class="micro"><span class="m-name">B12</span><span class="m-val" id="totalB12">0 µg</span></div>
+          <div class="micro"><span class="m-name">E Vitamini</span><span class="m-val" id="totalVitE">0 mg</span></div>
+          <div class="micro"><span class="m-name">D3 Vitamini</span><span class="m-val" id="totalD3">0 IU</span></div>
+          <div class="micro"><span class="m-name">Sodyum</span><span class="m-val" id="totalSodium">0 mg</span></div>
+          <div class="micro"><span class="m-name">Kafein</span><span class="m-val" id="totalCaffeine">0 mg</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🩺 İnsülin Direnci &amp; Glisemik Yük Motoru</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="s-label">Net Karbonhidrat</div><div class="s-value" id="netCarb">0</div><div class="s-unit">g</div></div>
+          <div class="stat"><div class="s-label">Glisemik Yük</div><div class="s-value" id="glycemicLoad">0</div><div class="s-unit">GL</div></div>
+          <div class="stat"><div class="s-label">Yağ/Lif Yumuşatma</div><div class="s-value" id="fatMod">0</div><div class="s-unit">%</div></div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-bar"><div class="gauge-fill" id="glGauge"></div></div>
+          <div class="gauge-scale"><span>Düşük</span><span>Orta</span><span>Yüksek</span></div>
+        </div>
+        <div id="glAlert"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Tüketilen Besinler</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Besin</th><th>Miktar</th><th>Kal</th><th>P</th><th>Y</th><th>K</th><th>Lif</th><th>Su</th><th>Tuz</th><th>İşlem</th></tr></thead>
+        <tbody id="foodTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🗓️ Geçmiş Kayıtlar</h2>
+    <div class="history-list" id="nutritionHistory"></div>
+  </div>
+</div>
+
+<!-- KASA -->
+<div class="tab-panel" id="tab-kasa" role="tabpanel">
+<div class="section-row">
+<div class="card">
+<h2>Günlük Para Girişi</h2>
+<div class="grid grid-2" style="margin-bottom:12px;">
+<div><label>Tarih</label><input type="date" id="cashDate" value=""></div>
+<div><label>Tutar (TL)</label><input type="number" step="0.01" id="cashAmount" placeholder="0.00"></div>
+</div>
+<div class="row">
+<div style="flex:none;"><button class="btn btn-primary" onclick="addCash()">Ekle</button></div>
+<div style="flex:none;"><button class="btn btn-secondary" onclick="undoCash()">Geri Al</button></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Gerçek Aylık Toplam Kasa</h2>
+<div class="grid grid-4">
+<div>
+<div class="total-label">Bu Ay Toplam</div>
+<div class="total-display" style="color:var(--success);" id="monthlyTotal">0.00 TL</div>
+</div>
+<div>
+<div class="total-label">Gün Ortalaması</div>
+<div class="total-display" id="dailyAvg">0.00 TL</div>
+</div>
+<div>
+<div class="total-label">Kalan Gün</div>
+<div class="total-display" id="remainingDays">0</div>
+</div>
+<div>
+<div class="total-label">Ay Sonu Tahmini</div>
+<div class="total-display" id="monthEndEstimate">0.00 TL</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Kasa Geçmişi</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tarih</th><th>Tutar</th><th>İşlem</th></tr></thead>
+<tbody id="cashTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- DÖVİZ -->
+<div class="tab-panel" id="tab-doviz" role="tabpanel">
+<div class="section-row">
+<div class="card" style="flex:1;min-width:300px;">
+<h2>Canlı Döviz Kurları</h2>
+<div id="exchangeRates">
+<div class="exchange-rate"><span class="pair">USD/TRY</span><span class="rate" id="rate-usdtry">Yükleniyor...</span><span class="change" id="change-usdtry"></span></div>
+<div class="exchange-rate"><span class="pair">EUR/TRY</span><span class="rate" id="rate-eurtry">Yükleniyor...</span><span class="change" id="change-eurtry"></span></div>
+<div class="exchange-rate"><span class="pair">TRY/RUB</span><span class="rate" id="rate-tryrub">Yükleniyor...</span><span class="change" id="change-tryrub"></span></div>
+</div>
+<div style="margin-top:12px;display:flex;gap:8px;">
+<button class="btn btn-secondary btn-sm" onclick="fetchExchangeRates()">Kurları Yenile</button>
+<span style="font-size:0.75rem;color:var(--text-muted);align-self:center;" id="lastUpdate"></span>
+</div>
+</div>
+
+<div class="card" style="flex:1;min-width:300px;">
+<h2>Canlı Kur Hesaplayıcı (Çevirici)</h2>
+<div class="grid grid-4" style="margin-bottom:12px;">
+<div>
+<label>TRY (TL)</label>
+<input type="number" step="0.01" id="conv-try" placeholder="0.00" oninput="convertCurrency('try')">
+</div>
+<div>
+<label>USD</label>
+<input type="number" step="0.01" id="conv-usd" placeholder="0.00" oninput="convertCurrency('usd')">
+</div>
+<div>
+<label>EUR</label>
+<input type="number" step="0.01" id="conv-eur" placeholder="0.00" oninput="convertCurrency('eur')">
+</div>
+<div>
+<label>RUB</label>
+<input type="number" step="0.01" id="conv-rub" placeholder="0.00" oninput="convertCurrency('rub')">
+</div>
+</div>
+<div style="font-size:0.7rem;color:var(--text-muted);">Herhangi bir kutuya yazın, diğerleri canlı kurlardan hesaplanır.</div>
+</div>
+</div>
+
+<div class="section-row">
+<div class="card" style="flex:1;min-width:300px;">
+<h2>Günlük Kasa Ruble Raporu</h2>
+<div class="grid grid-2" style="margin-bottom:12px;">
+<div>
+<div class="total-label">Bugünkü TL → RUB</div>
+<div class="total-display" id="dailyTryRub">0.00 RUB</div>
+</div>
+<div>
+<div class="total-label">Bu Ay Toplam TL → RUB</div>
+<div class="total-display" id="monthlyTryRub">0.00 RUB</div>
+</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn btn-primary whatsapp-btn" onclick="sendDailyRubleReport()">WhatsApp'ta Paylaş</button>
+<button class="btn btn-secondary" onclick="copyDailyRubleReport()">Kopyala</button>
+<button class="btn btn-secondary btn-sm" onclick="updateDailyRubleReport()">Yenile</button>
+</div>
+<textarea id="dailyRubleReport" rows="6" class="hidden" placeholder="Rapor içeriği..."></textarea>
+</div>
+
+<div class="card" style="flex:1;min-width:300px;">
+<h2>Hızlı WhatsApp Raporu</h2>
+<textarea id="whatsappReport" rows="10" placeholder="Rapor otomatik oluşturulacak..."></textarea>
+<div style="margin-top:12px;display:flex;gap:8px;">
+<button class="btn btn-primary whatsapp-btn" onclick="sendWhatsAppReport()">WhatsApp'a Gönder</button>
+<button class="btn btn-secondary" onclick="generateReport()">Rapor Oluştur</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- GOREVLER -->
+  <div class="tab-panel active" id="tab-gorevler" role="tabpanel">
+    <div class="card">
+      <h2>⏰ Uyku &amp; Uyanıklık Saatleri</h2>
+      <div class="grid grid-2" style="margin-bottom:12px;">
+        <div><label>Kalkış Saati</label><input type="time" id="wakeTime" oninput="updateGorevSettings()"></div>
+        <div><label>Hedef Yatak Saati</label><input type="time" id="sleepTime" oninput="updateGorevSettings()"></div>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <div class="total-label">Ayakta Kalış Süresi</div>
+          <div class="total-display" id="awakeDuration">-</div>
+        </div>
+        <div>
+          <div class="total-label">Yatak Saatine Kalan</div>
+          <div class="total-display" style="color:var(--accent);" id="sleepCountdown">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔔 Bildirim Ayarları</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px;">
+        <div style="flex:1;min-width:200px;">
+          <label>Telegram Bot Token</label>
+          <input type="password" id="telegramToken" placeholder="BotFather'dan alınan token" style="font-family:monospace;">
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label>Telegram Chat ID</label>
+          <input type="text" id="telegramChatId" placeholder="Kullanıcı/grup chat ID" style="font-family:monospace;">
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label>AI API Key (Groq)</label>
+          <input type="password" id="groqApiKey" placeholder="Groq API key" style="font-family:monospace;">
+        </div>
+        <div style="flex:none;display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="saveTelegramSettings()">Kaydet</button>
+          <button class="btn btn-secondary" onclick="testNotification()">🔔 Bildirim ve Ses Test Et</button>
+        </div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">
+        Token ve Chat ID <code>localStorage</code> içinde şifrelenmemiş saklanır. Boş bırakılırsa Telegram bildirimi gönderilmez.
+        <br>Masaüstü bildirimi için tarayıcı izni gerekir (ilk test butonunda istenir).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 Canlı Verim Skoru</h2>
+    <div class="score-card">
+      <div class="sc-title">Tamamlanan Görev Verimi</div>
+      <div class="sc-value" id="verimScore">%0</div>
+      <div class="sc-bar"><div class="sc-fill" id="verimBar"></div></div>
+      <div class="sc-note">Kritik=3 · Önemli=2 · Rutin=1 puan</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>➕ Görev Ekle</h2>
+    <div class="form-grid">
+      <div><label>Saat</label><input type="time" id="gorevTime"></div>
+      <div><label>Öncelik</label>
+        <select id="gorevPriority">
+          <option value="Kritik">Kritik</option>
+          <option value="Önemli">Önemli</option>
+          <option value="Rutin">Rutin</option>
+        </select>
+      </div>
+      <div><label>Görev Adı</label><input type="text" id="gorevName" placeholder="Örn: Spor, Toplantı..."></div>
+    </div>
+    <div style="margin-top:12px;"><button class="btn btn-primary" onclick="addGorev()">Görev Ekle</button></div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Görev Listesi</h2>
+    <div id="gorevList"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔄 Rutinlerim</h2>
+    <div class="row" style="margin-bottom:12px;align-items:center;">
+      <div style="flex:1;min-width:200px;"><input type="text" id="rutineName" placeholder="Rutin adı (Örn: Su iç, Meditasyon, Kitap oku)" style="width:100%;"></div>
+      <div style="flex:none;"><button class="btn btn-primary" onclick="addRutine()">Ekle</button></div>
+    </div>
+    <div class="row" style="margin-bottom:12px;align-items:center;">
+      <div style="flex:1;min-width:200px;">
+        <div class="gauge-wrap" style="margin-top:0;">
+          <div class="gauge-bar"><div class="gauge-fill" id="rutineProgressBar"></div></div>
+          <div class="gauge-scale"><span id="rutineProgressText">0 / 0 (%0)</span></div>
+        </div>
+      </div>
+      <div style="flex:none;display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="resetAllRutines()">Tüm Tikleri Sıfırla</button>
+      </div>
+    </div>
+    <div id="rutineList"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+// ===== VERİ YÖNETİMİ =====
+const STORAGE_KEYS = {
+  nutrition: 'panel_nutrition',
+  cash: 'panel_cash',
+  commission: 'panel_commission',
+  settings: 'panel_settings',
+  quickFoods: 'panel_quickFoods',
+  gorevler: 'panel_gorevler',
+  gorevSettings: 'panel_gorevSettings',
+  rutines: 'panel_rutines'
+};
+
+function load(key, defaultVal = []) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? defaultVal; }
+  catch { return defaultVal; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+let nutritionData = load(STORAGE_KEYS.nutrition);
+let cashData = load(STORAGE_KEYS.cash);
+let commissionData = load(STORAGE_KEYS.commission);
+let quickFoods = load(STORAGE_KEYS.quickFoods);
+let gorevlerData = load(STORAGE_KEYS.gorevler);
+let gorevSettings = load(STORAGE_KEYS.gorevSettings, {});
+let rutinesData = load(STORAGE_KEYS.rutines, []);
+
+// ===== YARDIMCI FONKSİYONLAR =====
+function formatTRY(n) { return n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' TL'; }
+function formatNum(n, d = 1) { return (Number(n) || 0).toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d}); }
+function todayISO() { return new Date().toISOString().split('T')[0]; }
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.remove('hidden');
+  t.style.borderColor = isError ? 'var(--danger)' : 'var(--success)';
+  setTimeout(() => t.classList.add('hidden'), 3000);
+}
+function $(id) { return document.getElementById(id); }
+
+// ===== SEKMELER =====
+function switchTab(tabName) {
+  try {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('active'); p.style.setProperty('display', 'none', 'important'); });
+    const btn = document.querySelector(`.tab[data-tab="${tabName}"]`);
+    if (btn) btn.classList.add('active');
+    const panel = $(`tab-${tabName}`);
+    if (panel) {
+      panel.classList.add('active');
+      panel.classList.remove('hidden');
+      panel.style.setProperty('display', 'block', 'important');
+    }
+  } catch (e) { console.error(e); }
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.tab);
+  });
+});
+
+// ===== BESLENME =====
+// USDA resmi 100g referans değerleri (enerji kcal, makro g, su ml, tuz g, mikro mg/µg)
+const USDA_100G = {
+  basmati:   {cal:360, p:7.5, f:0.6, c:79,  sugar:0.1, fiber:1.3, water:11,  salt:0, zinc:0.5, magnesium:25,  potassium:115, iron:0.8,  b6:0.4,  b12:0,   vitE:0.04, caffeine:0},
+  chicken:   {cal:120, p:22.5,f:2.6, c:0,   sugar:0,   fiber:0,   water:74,  salt:0, zinc:0.7, magnesium:24,  potassium:220, iron:0.6,  b6:0.6,  b12:0.2, vitE:0.2,  caffeine:0},
+  oliveoil:  {cal:884, p:0,   f:100, c:0,   sugar:0,   fiber:0,   water:0,   salt:0, zinc:0,   magnesium:0,   potassium:1,   iron:0.6,  b6:0,    b12:0,   vitE:14.4, caffeine:0},
+  hazelnut:  {cal:628, p:15,  f:61,  c:17,  sugar:4.3, fiber:9.7, water:5,   salt:0, zinc:2.5, magnesium:163, potassium:680, iron:4.7,  b6:0.56, b12:0,   vitE:15,   caffeine:0},
+  water:     {cal:0,   p:0,   f:0,   c:0,   sugar:0,   fiber:0,   water:100, salt:0, zinc:0,   magnesium:0,   potassium:0,   iron:0,    b6:0,    b12:0,   vitE:0,    caffeine:0},
+  salt:      {cal:0,   p:0,   f:0,   c:0,   sugar:0,   fiber:0,   water:0,   salt:100,zinc:0,  magnesium:0,   potassium:0,   iron:0,    b6:0,    b12:0,   vitE:0,    caffeine:0},
+  greenbean: {cal:31,  p:1.8, f:0.2, c:7,   sugar:3.3, fiber:2.7, water:89,  salt:0, zinc:0.3, magnesium:25,  potassium:200, iron:0.7,  b6:0.1,  b12:0,   vitE:0.4,  caffeine:0},
+  whey:      {cal:380, p:80,  f:6,   c:8,   sugar:4,   fiber:1,   water:5,   salt:0, zinc:1.5, magnesium:80,  potassium:500, iron:1,    b6:0.1,  b12:1.5, vitE:0.1,  caffeine:0},
+  coffee:    {cal:1,   p:0.1, f:0,   c:0,   sugar:0,   fiber:0,   water:99.4,salt:0, zinc:0,   magnesium:3,   potassium:49,  iron:0,    b6:0,    b12:0,   vitE:0,    caffeine:40},
+  chocolate: {cal:592, p:7.8, f:42.6,c:45.9,sugar:24,  fiber:10.9,water:1,   salt:0, zinc:3.3, magnesium:228, potassium:715, iron:11.9, b6:0.03, b12:0,   vitE:0.59, caffeine:80},
+  peanutbutter: {cal:588, p:25,  f:50,  c:20,  sugar:9,   fiber:6,   water:2,   salt:0.5, zinc:2.8, magnesium:160, potassium:700, iron:1.9,  b6:0.5,  b12:0,   vitE:9,    caffeine:0},
+  ricepopped:   {cal:387, p:7.5, f:2.8, c:81,  sugar:0.3, fiber:4.2, water:7,   salt:0,   zinc:1.2, magnesium:40,  potassium:160, iron:1.5,  b6:0.1,  b12:0,   vitE:0.3,  caffeine:0},
+  yogurt:      {cal:61,  p:3.5, f:3.3, c:4.7, sugar:4.7, fiber:0,   water:88,  salt:0.1, zinc:0.7, magnesium:12,  potassium:155, iron:0.1,  b6:0.03, b12:0.4, vitE:0.1,  caffeine:0},
+  egg:         {cal:143, p:12.6,f:9.5, c:0.7, sugar:0.4, fiber:0,   water:76,  salt:0.2, zinc:1.3, magnesium:12,  potassium:138, iron:1.8,  b6:0.2,  b12:0.9, vitE:1.1,  caffeine:0},
+  lavash:      {cal:270, p:9,   f:3,   c:50,  sugar:2,   fiber:6,   water:30,  salt:1,   zinc:1.5, magnesium:40,  potassium:200, iron:2.5,  b6:0.2,  b12:0,   vitE:0.5,  caffeine:0}
+};
+
+const QUICK_FOODS = [
+  {key:'basmati',   name:'Basmati Pirinç (çiğ)',      amount:80,  unit:'g'},
+  {key:'chicken',   name:'Tavuk Göğsü (çiğ)',         amount:100, unit:'g'},
+  {key:'chicken',   name:'Tavuk Göğsü (çiğ)',         amount:50,  unit:'g'},
+  {key:'oliveoil',  name:'Zeytinyağı',                amount:10,  unit:'g'},
+  {key:'oliveoil',  name:'Zeytinyağı',                amount:5,   unit:'g'},
+  {key:'hazelnut',  name:'Fındık',                    amount:10,  unit:'g'},
+  {key:'peanutbutter', name:'Fıstık Ezmesi',          amount:10,  unit:'g'},
+  {key:'water',     name:'Su',                        amount:500, unit:'ml'},
+  {key:'salt',      name:'Tuz',                       amount:1,   unit:'g'},
+  {key:'greenbean', name:'Dondurulmuş Yeşil Fasulye', amount:100, unit:'g'},
+  {key:'whey',      name:'Protein Tozu (Whey)',       amount:30,  unit:'g'},
+  {key:'coffee',    name:'Fincan Kahve',              amount:200, unit:'ml'},
+  {key:'chocolate', name:'Bitter Çikolata (%85)',     amount:10,  unit:'g'},
+  {key:'ricepopped',name:'Pirinc Patlagi',            amount:9,   unit:'g'},
+  {key:'oliveoil',  name:'Zeytinyağı',                amount:20,  unit:'g'},
+  {key:'yogurt',    name:'Yogurt',                    amount:150, unit:'g'},
+  {key:'egg',       name:'Yumurta',                   amount:50,  unit:'g'},
+  {key:'lavash',    name:'Tam Bugday Lavas',          amount:60,  unit:'g'}
+];
+if (!quickFoods || !quickFoods.length) quickFoods = QUICK_FOODS;
+const MICRO_KEYS = ['zinc','magnesium','potassium','iron','b6','b12','vitE','d3','caffeine'];
+const NUTRI_KEYS = ['cal','p','f','c','sugar','fiber','water','salt', ...MICRO_KEYS];
+
+// Günlük hedefler
+const MACRO_GOALS = [
+  {key:'cal',  name:'Kalori',   goal:2600, unit:'kcal', color:'#58a6ff'},
+  {key:'p',    name:'Protein',  goal:160,  unit:'g',    color:'#3fb950'},
+  {key:'f',    name:'Yağ',      goal:95,   unit:'g',    color:'#d29922'},
+  {key:'c',    name:'Karbonhidrat', goal:250, unit:'g',  color:'#a371f7'},
+  {key:'water',name:'Su',       goal:3000, unit:'ml',   color:'#39c5cf'}
+];
+const MICRO_GOALS = [
+  {key:'zinc',      name:'Çinko',        goal:15,   unit:'mg', color:'#58a6ff'},
+  {key:'magnesium', name:'Magnezyum',    goal:400,  unit:'mg', color:'#3fb950'},
+  {key:'d3',        name:'D3 Vitamini',  goal:2000, unit:'IU', color:'#d29922'},
+  {key:'b6',        name:'B6 Vitamini',  goal:2,    unit:'mg', color:'#a371f7'},
+  {key:'b12',       name:'B12 Vitamini', goal:2.4,  unit:'mcg',color:'#39c5cf'},
+  {key:'vitE',      name:'E Vitamini',   goal:15,   unit:'mg', color:'#f0883e'},
+  {key:'iron',      name:'Demir',        goal:8,    unit:'mg', color:'#f85149'},
+  {key:'potassium', name:'Potasyum',     goal:3500, unit:'mg', color:'#db61a2'},
+  {key:'sodium',    name:'Sodyum',       goal:2300, unit:'mg', color:'#8b949e'}
+];
+
+function scaleFood(ref, amount) {
+  const k = amount / 100, o = {};
+  NUTRI_KEYS.forEach(key => { o[key] = +((Number(ref[key]) || 0) * k).toFixed(3); });
+  return o;
+}
+
+function renderQuickFoods() {
+  const term = (($('quickSearch') && $('quickSearch').value) || '').trim().toLocaleLowerCase('tr-TR');
+  const items = quickFoods.map((f, i) => ({f, i})).filter(o => !term || (o.f.name || '').toLocaleLowerCase('tr-TR').includes(term));
+  $('quickFoods').innerHTML = items.map(({f, i}) => {
+    const ref = USDA_100G[f.key] || f.customNutrients;
+    if (!ref) return '';
+    const amt = f.amount;
+    const r = scaleFood(ref, amt);
+    return `<div class="quick-card" style="cursor:default;">
+      <button class="qc-del" title="Sil" onclick="deleteQuickFood(${i})">✕</button>
+      <div class="qc-name">${f.name}</div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+        <input type="number" step="0.1" value="${amt}" style="width:70px;padding:2px 4px;font-size:0.75rem;" oninput="updateQuickAmount(${i}, this.value)">
+        <span style="font-size:0.72rem;color:var(--text-muted);">${f.unit}</span>
+      </div>
+      <div class="qc-cal" id="qc-cal-${i}">${formatNum(r.cal,0)} kcal | P:${formatNum(r.p)} Y:${formatNum(r.f)} K:${formatNum(r.c)}</div>
+      <div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;" id="qc-micro-${i}">Zn:${formatNum(r.zinc,2)} Mg:${formatNum(r.magnesium)} K:${formatNum(r.potassium,0)} Fe:${formatNum(r.iron,1)} B6:${formatNum(r.b6,2)} B12:${formatNum(r.b12,2)} E:${formatNum(r.vitE,2)} D3:${formatNum(r.d3,0)} Caf:${formatNum(r.caffeine,0)}</div>
+      <button class="btn btn-primary btn-sm" style="margin-top:6px;width:100%;" onclick="addQuickFood(${i})">Ekle</button>
+    </div>`;
+  }).join('') || '<div class="search-empty">Kart yok.</div>';
+}
+
+function deleteQuickFood(index) {
+  if (index >= 0 && index < quickFoods.length) {
+    quickFoods.splice(index, 1);
+    saveQuickFoods();
+    renderQuickFoods();
+    showToast('Hızlı ekleme kartı silindi');
+  }
+}
+
+function updateQuickAmount(index, val) {
+  const amt = +val;
+  if (amt <= 0) return;
+  quickFoods[index].amount = amt;
+  saveQuickFoods();
+  const ref = USDA_100G[quickFoods[index].key] || quickFoods[index].customNutrients;
+  if (ref) {
+    const r = scaleFood(ref, amt);
+    const calEl = document.getElementById('qc-cal-' + index);
+    if (calEl) calEl.textContent = formatNum(r.cal, 0) + ' kcal | P:' + formatNum(r.p) + ' Y:' + formatNum(r.f) + ' K:' + formatNum(r.c);
+    const microEl = document.getElementById('qc-micro-' + index);
+    if (microEl) microEl.textContent = 'Zn:' + formatNum(r.zinc,2) + ' Mg:' + formatNum(r.magnesium) + ' K:' + formatNum(r.potassium,0) + ' Fe:' + formatNum(r.iron,1) + ' B6:' + formatNum(r.b6,2) + ' B12:' + formatNum(r.b12,2) + ' E:' + formatNum(r.vitE,2) + ' D3:' + formatNum(r.d3,0) + ' Caf:' + formatNum(r.caffeine,0);
+  }
+}
+
+function getTodayNutrition() {
+  const date = $('nutritionDate').value || todayISO();
+  return nutritionData.filter(n => n.date === date);
+}
+
+function calcTotals(items) {
+  const acc = {};
+  NUTRI_KEYS.forEach(k => acc[k] = 0);
+  items.forEach(f => NUTRI_KEYS.forEach(k => acc[k] += (f[k] || 0)));
+  return acc;
+}
+
+// İnsülin direnci & glisemik yük motoru
+function renderEngine(t) {
+  const netCarb = Math.max(0, t.c - t.fiber);
+  const baseGL = netCarb * 0.5;                       // ortalama GI ~50 varsayımı
+  const fatFactor = 1 / (1 + t.f / 40);               // yağ mide boşalmasını yavaşlatır
+  const fiberFactor = 1 / (1 + t.fiber / 15);         // lif glikoz emilimini yavaşlatır
+  const effectiveGL = baseGL * fatFactor * fiberFactor;
+  const reduction = baseGL > 0 ? Math.round((1 - effectiveGL / baseGL) * 100) : 0;
+
+  const ir = +$('insulinResistance').value || 0;
+  const irFactor = ir > 0 ? 1 + Math.min(ir / 5, 1.5) : 1;   // 0-5 arası HOMA-IR
+  const riskGL = effectiveGL * irFactor;
+
+  let cls, msg, icon;
+  if (riskGL < 10)      { cls='ok';     msg='Glisemik yük düşük. İnsülin yanıtı dengeli.'; icon='✅'; }
+  else if (riskGL < 20) { cls='warn';   msg='Orta düzey glisemik yük. Porsiyon kontrolü önerilir.'; icon='⚠️'; }
+  else                  { cls='danger'; msg='Yüksek glisemik yük! Kan şekeri ve insülin salgısı yükselebilir.'; icon='🔴'; }
+
+  $('netCarb').textContent = formatNum(netCarb);
+  $('glycemicLoad').textContent = formatNum(effectiveGL);
+  $('fatMod').textContent = reduction;
+
+  const pct = Math.min(100, (riskGL / 40) * 100);
+  const gauge = $('glGauge');
+  gauge.style.width = pct + '%';
+  gauge.style.background = cls==='ok' ? 'var(--success)' : cls==='warn' ? 'var(--warning)' : 'var(--danger)';
+
+  let extra = '';
+  if (t.f > 0 && t.c > 0) extra += ' Yağ alımı glisemik tepkiyi yumuşattı.';
+  if (t.fiber > 0) extra += ' Lif, şeker emilimini yavaşlattı.';
+  if (ir > 0) extra += ` HOMA-IR ${formatNum(ir)} riski artırıyor.`;
+
+  $('glAlert').innerHTML = `<div class="alert alert-${cls}"><span>${icon}</span><span>${msg}${extra}</span></div>`;
+}
+
+function pctOf(val, goal) { return goal > 0 ? Math.min(100, (val / goal) * 100) : 0; }
+
+// Sodyum, tuzdan türetilir (1g tuz ≈ 393mg sodyum)
+function microValue(t, key) {
+  if (key === 'sodium') return (t.salt || 0) * 393;
+  return t[key] || 0;
+}
+
+function goalBarHtml(item, val) {
+  const pct = pctOf(val, item.goal);
+  const over = val > item.goal;
+  const w = Math.min(100, pct);
+  const color = over ? '' : `background:${item.color};`;
+  return `<div class="goal-row">
+    <div class="goal-head">
+      <span class="goal-name">${item.name}</span>
+      <span class="goal-vals">${formatNum(val, item.goal < 10 ? 1 : 0)} / ${formatNum(item.goal,0)} ${item.unit} · %${Math.round(pct)}</span>
+    </div>
+    <div class="goal-bar"><div class="goal-fill ${over ? 'over' : ''}" style="width:${w}%;${color}"></div></div>
+  </div>`;
+}
+
+function renderGoals(t) {
+  $('macroGoals').innerHTML = MACRO_GOALS.map(m => goalBarHtml(m, t[m.key] || 0)).join('');
+  $('microGoals').innerHTML = MICRO_GOALS.map(m => goalBarHtml(m, microValue(t, m.key))).join('');
+  renderScores(t);
+}
+
+function renderScores(t) {
+  // Beyin Hızı & Odaklanma: su, B12, B6, magnezyum, demir, potasyum
+  const brainParts = [
+    [pctOf(t.water, 3000), 0.25],
+    [pctOf(t.b12, 2.4), 0.15],
+    [pctOf(t.b6, 2), 0.15],
+    [pctOf(t.magnesium, 400), 0.15],
+    [pctOf(t.iron, 8), 0.10],
+    [pctOf(t.potassium, 3500), 0.20]
+  ];
+  const brainScore = Math.round(brainParts.reduce((s, [p, w]) => s + p * w, 0));
+
+  // Testosteron & Enerji: çinko, magnezyum, D3, B6, demir, potasyum
+  const testoParts = [
+    [pctOf(t.zinc, 15), 0.25],
+    [pctOf(t.magnesium, 400), 0.20],
+    [pctOf(t.d3, 2000), 0.20],
+    [pctOf(t.b6, 2), 0.10],
+    [pctOf(t.iron, 8), 0.10],
+    [pctOf(t.potassium, 3500), 0.15]
+  ];
+  const testoScore = Math.round(testoParts.reduce((s, [p, w]) => s + p * w, 0));
+
+  setScore('brain', brainScore, 'Beyin hızı ve odaklanma için gerekli mikro besinler.');
+  setScore('testo', testoScore, 'Testosteron ve enerji için gerekli mikro besinler.');
+
+  // Eksik mineral uyarıları
+  const warns = [];
+  MICRO_GOALS.forEach(m => {
+    if (m.key === 'sodium') return; // sodyum eksikliği değil, fazlalığı riskli
+    const val = microValue(t, m.key);
+    const pct = pctOf(val, m.goal);
+    if (pct < 50) warns.push({name:m.name, pct:Math.round(pct), crit:pct < 25});
+  });
+  // Sodyum fazlalığı
+  const sodium = microValue(t, 'sodium');
+  if (sodium > 2300) warns.push({name:'Sodyum (yüksek)', pct:Math.round(sodium/2300*100), crit:sodium > 3000, over:true});
+
+  const box = $('mineralAlert');
+  if (!warns.length) {
+    box.innerHTML = `<div class="alert alert-ok"><span>✅</span><span>Tüm temel mineraller hedef aralığında. Beyin ve hormon desteği dengeli.</span></div>`;
+  } else {
+    box.innerHTML = `<div class="alert alert-warn"><span>⚠️</span><div style="flex:1;">
+      <div>Eksik/dengesiz mineraller için anlık tavsiye:</div>
+      <div class="warn-list">${warns.map(w => `<div class="warn-chip ${w.crit ? 'crit' : ''}">
+        <span>${w.crit ? '🔴' : '⚠️'}</span>
+        <span>${w.over ? `${w.name} — hedefi aşıyor (%${w.pct}). Tuzu/ işlenmiş gıdayı azalt.` : `${w.name} düşük (%${w.pct}). ${w.name==='Çinko'?'Kabak çekirdeği, kırmızı et, deniz ürünleri ekle.':w.name==='Potasyum'?'Muz, patates, ıspanak, avokado ekle.':w.name==='Magnezyum'?'Badem, ıspanak, bitter çikolata ekle.':w.name==='D3 Vitamini'?'Güneş, yağlı balık veya D3 takviyesi ekle.':'İlgili besinleri eklemeyi düşün.'}`}</span>
+      </div>`).join('')}</div>
+    </div></div>`;
+  }
+}
+
+function setScore(which, score, note) {
+  const val = $(which + 'Score');
+  const bar = $(which + 'Bar');
+  val.textContent = '%' + score;
+  bar.style.width = score + '%';
+  bar.style.background = score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)';
+  $(which + 'Note').textContent = note;
+}
+
+function renderNutrition() {
+  const items = getTodayNutrition();
+  const t = calcTotals(items);
+
+  $('totalCal').textContent = formatNum(t.cal, 0);
+  $('totalProtein').textContent = formatNum(t.p);
+  $('totalFat').textContent = formatNum(t.f);
+  $('totalCarb').textContent = formatNum(t.c);
+  $('totalFiber').textContent = formatNum(t.fiber);
+  $('totalWater').textContent = formatNum(t.water, 0);
+  $('totalSalt').textContent = formatNum(t.salt, 2);
+  $('totalSugar').textContent = formatNum(t.sugar);
+  $('totalZinc').textContent = formatNum(t.zinc) + ' mg';
+  $('totalMagnesium').textContent = formatNum(t.magnesium) + ' mg';
+  $('totalPotassium').textContent = formatNum(t.potassium, 0) + ' mg';
+  $('totalIron').textContent = formatNum(t.iron) + ' mg';
+  $('totalB6').textContent = formatNum(t.b6) + ' mg';
+  $('totalB12').textContent = formatNum(t.b12) + ' µg';
+  $('totalVitE').textContent = formatNum(t.vitE) + ' mg';
+  $('totalD3').textContent = formatNum(t.d3, 0) + ' IU';
+  $('totalSodium').textContent = formatNum((t.salt || 0) * 393, 0) + ' mg';
+  $('totalCaffeine').textContent = formatNum(t.caffeine, 0) + ' mg';
+
+  $('foodTableBody').innerHTML = items.map(f => `
+    <tr>
+      <td>${f.name}</td>
+      <td>${formatNum(f.amount)}${f.unit || 'g'}</td>
+      <td>${formatNum(f.cal,0)}</td>
+      <td>${formatNum(f.p)}</td>
+      <td>${formatNum(f.f)}</td>
+      <td>${formatNum(f.c)}</td>
+      <td>${formatNum(f.fiber)}</td>
+      <td>${formatNum(f.water,0)}</td>
+      <td>${formatNum(f.salt,2)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteFood(${nutritionData.indexOf(f)})">Sil</button></td>
+    </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:24px;">Kayıt yok</td></tr>';
+
+  const byDate = {};
+  nutritionData.forEach(f => { (byDate[f.date] = byDate[f.date] || []).push(f); });
+  $('nutritionHistory').innerHTML = Object.entries(byDate).sort((a,b)=>b[0].localeCompare(a[0])).map(([date, its]) => {
+    const tt = calcTotals(its);
+    return `<div class="history-item">
+      <div class="history-info">
+        <span>${date}</span>
+        <span class="history-date">${formatNum(tt.cal,0)} kcal • P:${formatNum(tt.p)} Y:${formatNum(tt.f)} K:${formatNum(tt.c)}</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="loadNutritionDate('${date}')">Yükle</button>
+    </div>`;
+  }).join('');
+
+  renderEngine(t);
+  renderGoals(t);
+}
+
+// Geri alma yığını (her mutasyondan önce önceki durumu saklar)
+let nutritionUndoStack = [];
+function pushUndo() {
+  nutritionUndoStack.push(JSON.stringify(nutritionData));
+  if (nutritionUndoStack.length > 30) nutritionUndoStack.shift();
+}
+
+function addQuickFood(index) {
+  const q = quickFoods[index];
+  const ref = USDA_100G[q.key] || q.customNutrients;
+  if (!ref) return showToast('Besin verisi bulunamadı', true);
+  const scaled = scaleFood(ref, q.amount);
+  const date = $('nutritionDate').value || todayISO();
+  pushUndo();
+  nutritionData.push({...scaled, name:q.name, amount:q.amount, unit:q.unit, date, id:Date.now() + Math.random()});
+  save(STORAGE_KEYS.nutrition, nutritionData);
+  renderNutrition();
+  showToast(`${q.name} eklendi`);
+}
+
+function saveQuickFoods() {
+  save(STORAGE_KEYS.quickFoods, quickFoods);
+}
+
+function addFood() {
+  const name = $('foodName').value.trim();
+  if (!name) return showToast('Besin adı gerekli', true);
+  const date = $('nutritionDate').value || todayISO();
+  const g = id => +$(id).value || 0;
+  const item = {
+    name, date, id: Date.now() + Math.random(),
+    amount: g('foodAmount') || 100, unit:'g',
+    cal:g('foodCal'), p:g('foodProtein'), f:g('foodFat'), c:g('foodCarb'),
+    sugar:g('foodSugar'), fiber:g('foodFiber'), water:g('foodWater'), salt:g('foodSalt'),
+    zinc:g('foodZinc'), magnesium:g('foodMagnesium'), potassium:g('foodPotassium'),
+    iron:g('foodIron'), b6:g('foodB6'), b12:g('foodB12'), vitE:g('foodVitE'), d3:g('foodD3'), caffeine:g('foodCaffeine')
+  };
+  pushUndo();
+  nutritionData.push(item);
+  save(STORAGE_KEYS.nutrition, nutritionData);
+  ['foodName','foodAmount','foodCal','foodProtein','foodFat','foodCarb','foodSugar','foodFiber','foodWater','foodSalt','foodZinc','foodMagnesium','foodPotassium','foodIron','foodB6','foodB12','foodVitE','foodD3','foodCaffeine'].forEach(id => $(id).value = '');
+  renderNutrition();
+  showToast('Besin eklendi');
+}
+
+function addToQuickFoods() {
+  const name = $('foodName').value.trim();
+  if (!name) return showToast('Önce besin adı girin', true);
+  const g = id => +$(id).value || 0;
+  const amount = g('foodAmount') || 100;
+  const customNutrients = {
+    cal: g('foodCal'), p: g('foodProtein'), f: g('foodFat'), c: g('foodCarb'),
+    sugar: g('foodSugar'), fiber: g('foodFiber'), water: g('foodWater'), salt: g('foodSalt'),
+    zinc: g('foodZinc'), magnesium: g('foodMagnesium'), potassium: g('foodPotassium'),
+    iron: g('foodIron'), b6: g('foodB6'), b12: g('foodB12'), vitE: g('foodVitE'), d3: g('foodD3'), caffeine: g('foodCaffeine')
+  };
+  quickFoods.push({name, amount, unit: 'g', customNutrients});
+  saveQuickFoods();
+  renderQuickFoods();
+  showToast(`${name} hızlı eklemeye eklendi`);
+}
+
+function deleteFood(index) {
+  if (index >= 0) {
+    pushUndo();
+    nutritionData.splice(index, 1);
+    save(STORAGE_KEYS.nutrition, nutritionData);
+    renderNutrition();
+    showToast('Silindi');
+  }
+}
+
+function undoFood() {
+  if (!nutritionUndoStack.length) return showToast('Geri alınacak işlem yok', true);
+  nutritionData = JSON.parse(nutritionUndoStack.pop());
+  save(STORAGE_KEYS.nutrition, nutritionData);
+  renderNutrition();
+  showToast('Geri alındı');
+}
+
+function resetDay() {
+  const date = $('nutritionDate').value || todayISO();
+  if (!nutritionData.some(n => n.date === date)) return showToast('Bu gün için kayıt yok', true);
+  if (!confirm('Bu günün tüm besin kayıtları silinecek. Emin misiniz?')) return;
+  pushUndo();
+  nutritionData = nutritionData.filter(n => n.date !== date);
+  save(STORAGE_KEYS.nutrition, nutritionData);
+  renderNutrition();
+  showToast('Gün sıfırlandı');
+}
+
+function loadNutritionDate(date) {
+  $('nutritionDate').value = date;
+  renderNutrition();
+}
+
+// OpenFoodFacts canlı arama
+async function searchOpenFoodFacts() {
+  const q = $('offSearch').value.trim();
+  if (!q) return showToast('Arama terimi gerekli', true);
+  const box = $('offResults');
+  box.innerHTML = '<div class="search-empty">Aranıyor...</div>';
+   try {
+     const url = `https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&page_size=20&fields=product_name,brands,nutriments`;
+     let data = null;
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        data = await res.json();
+      } catch (e) {
+        // CORS/file protokolü fallback: allorigins proxy
+        try {
+          const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+          const res = await fetch(proxy);
+          const j = await res.json();
+          data = JSON.parse(j.contents);
+        } catch (e2) {
+          // JSONP fallback
+          data = await new Promise((resolve, reject) => {
+            const cb = 'offCb_' + Date.now();
+            const script = document.createElement('script');
+            const timeout = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 12000);
+            function cleanup() { clearTimeout(timeout); delete window[cb]; if (script.parentNode) script.parentNode.removeChild(script); }
+            window[cb] = (d) => { cleanup(); resolve(d); };
+            script.src = url + '&callback=' + cb;
+            script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
+            document.head.appendChild(script);
+          });
+        }
+      }
+     const products = (data.products || []).filter(p => p.product_name);
+    if (!products.length) { box.innerHTML = '<div class="search-empty">Sonuç bulunamadı.</div>'; return; }
+    window._offProducts = products;
+    box.innerHTML = products.map((p, i) => {
+      const n = p.nutriments || {};
+      const sub = `${n['energy-kcal_100g'] != null ? Math.round(n['energy-kcal_100g']) + ' kcal' : '? kcal'} • P:${n.proteins_100g ?? 0} Y:${n.fat_100g ?? 0} K:${n.carbohydrates_100g ?? 0}`;
+      return `<div class="search-item">
+        <div>
+          <div class="si-name">${p.product_name}</div>
+          <div class="si-sub">${p.brands || ''} ${sub}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addOFFProduct(${i})">Ekle</button>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = '<div class="search-empty">Arama başarısız. İnternet bağlantısını kontrol edin.</div>';
+    console.error(e);
+  }
+}
+
+function addOFFProduct(i) {
+  const p = (window._offProducts || [])[i];
+  if (!p) return;
+  const n = p.nutriments || {};
+  const customNutrients = {
+    cal: n['energy-kcal_100g'] ?? 0,
+    p: n.proteins_100g ?? 0,
+    f: n.fat_100g ?? 0,
+    c: n.carbohydrates_100g ?? 0,
+    sugar: n.sugars_100g ?? 0,
+    fiber: n.fiber_100g ?? 0,
+    water: 0,
+    salt: n.salt_100g ?? 0,
+    zinc: n.zinc_100g ?? 0,
+    magnesium: n.magnesium_100g ?? 0,
+    potassium: n.potassium_100g ?? 0,
+    iron: n.iron_100g ?? 0,
+    b6: n['vitamin-b6_100g'] ?? 0,
+    b12: n['vitamin-b12_100g'] ?? 0,
+    vitE: n['vitamin-e_100g'] ?? 0,
+    d3: n['vitamin-d_100g'] ?? 0,
+    caffeine: n.caffeine_100g ?? 0
+  };
+  quickFoods.push({name: p.product_name, amount: 100, unit: 'g', customNutrients});
+  saveQuickFoods();
+  renderQuickFoods();
+  showToast(`${p.product_name} hızlı eklemeye eklendi (100g baz)`);
+}
+
+$('nutritionDate').addEventListener('change', renderNutrition);
+$('insulinResistance').addEventListener('input', renderNutrition);
+
+// ===== KASA =====
+function renderCash() {
+  const today = todayISO();
+  $('cashDate').value = today;
+
+  const thisMonth = today.slice(0,7);
+  const monthItems = cashData.filter(c => c.date.startsWith(thisMonth));
+  const total = monthItems.reduce((s, c) => s + c.amount, 0);
+  const daysInMonth = new Date(today.split('-')[0], today.split('-')[1], 0).getDate();
+  const distinctDays = new Set(monthItems.map(c => c.date)).size;
+  const remainingDays = Math.max(0, daysInMonth - distinctDays);
+  const avg = distinctDays ? total / distinctDays : 0;
+  const monthEnd = avg * daysInMonth;
+
+  $('monthlyTotal').textContent = formatTRY(total);
+  $('dailyAvg').textContent = formatTRY(avg);
+  $('remainingDays').textContent = remainingDays;
+  $('monthEndEstimate').textContent = formatTRY(monthEnd);
+
+  $('cashTableBody').innerHTML = [...cashData].sort((a,b)=>b.date.localeCompare(a.date)).map(c => `
+    <tr>
+      <td>${c.date}</td>
+      <td>${formatTRY(c.amount)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteCash(${cashData.indexOf(c)})">Sil</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px;">Kayıt yok</td></tr>';
+
+  updateDailyRubleReport();
+}
+
+function addCash() {
+  const amount = +$('cashAmount').value;
+  const date = $('cashDate').value || todayISO();
+  if(!amount) return showToast('Tutar gerekli', true);
+  cashData.push({date, amount, id: Date.now()});
+  save(STORAGE_KEYS.cash, cashData);
+  $('cashAmount').value = '';
+  renderCash();
+  showToast('Eklendi');
+}
+
+let lastDeletedCash = null;
+function deleteCash(index) {
+  if(index >= 0) {
+    lastDeletedCash = cashData[index];
+    cashData.splice(index, 1);
+    save(STORAGE_KEYS.cash, cashData);
+    renderCash();
+    showToast('Silindi');
+  }
+}
+function undoCash() {
+  if(lastDeletedCash) {
+    cashData.push(lastDeletedCash);
+    save(STORAGE_KEYS.cash, cashData);
+    lastDeletedCash = null;
+    renderCash();
+    showToast('Geri alındı');
+  } else showToast('Geri alınacak kayıt yok', true);
+}
+
+// ===== DÖVİZ =====
+async function fetchExchangeRates() {
+  const setRates = (usdtry, eurtry, tryrub) => {
+    $('rate-usdtry').textContent = usdtry != null ? formatNum(usdtry, 4) : '-';
+    $('rate-eurtry').textContent = eurtry != null ? formatNum(eurtry, 4) : '-';
+    $('rate-tryrub').textContent = tryrub != null ? formatNum(tryrub, 4) : '-';
+
+    window.exchangeRates = {usdtry, eurtry, tryrub};
+    $('lastUpdate').textContent = `Son güncelleme: ${new Date().toLocaleTimeString('tr-TR')}`;
+    updateDailyRubleReport();
+  };
+
+  // 1) Google Finance via allorigins.win/get (birebir anlik kurlar)
+  try {
+    const fetchPrice = async (pair) => {
+      const url = 'https://www.google.com/finance/quote/' + pair;
+      const proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+      const res = await fetch(proxy);
+      const data = await res.json();
+      const html = data && data.contents ? data.contents : '';
+      const m = html.match(/data-last-price="([\d.,]+)"/);
+      if (!m) throw new Error('price not found for ' + pair);
+      return parseFloat(m[1].replace(',', '.'));
+    };
+    const [usdtry, eurtry, tryrub] = await Promise.all([
+      fetchPrice('USD-TRY'),
+      fetchPrice('EUR-TRY'),
+      fetchPrice('TRY-RUB')
+    ]);
+    if (!usdtry || !eurtry || !tryrub) throw new Error('incomplete rates');
+    setRates(usdtry, eurtry, tryrub);
+    return;
+  } catch (e) {
+    console.warn('Google Finance başarısız, yedek API deneniyor', e);
+  }
+
+  // 2) Yedek: mevcut API kodu
+  try {
+    let rates = null;
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      if (data && data.rates && data.rates.TRY) rates = data.rates;
+    } catch (e) { console.warn('open.er-api başarısız', e); }
+
+    if (!rates) {
+      const res = await fetch('https://api.frankfurter.app/latest?from=USD');
+      const data = await res.json();
+      if (data && data.rates && data.rates.TRY) rates = data.rates;
+    }
+
+    if (!rates) throw new Error('Kurlar alınamadı');
+    const usdtry = rates.TRY;
+    const eurtry = rates.EUR ? rates.TRY / rates.EUR : null;
+    const tryrub = rates.RUB ? rates.RUB / rates.TRY : null;
+    setRates(usdtry, eurtry, tryrub);
+  } catch (e) {
+    $('rate-usdtry').textContent = '-';
+    $('rate-eurtry').textContent = '-';
+    $('rate-tryrub').textContent = '-';
+    $('lastUpdate').textContent = 'Son güncelleme: alınamadı';
+    showToast('Kurlar alınamadı', true);
+    console.error(e);
+  }
+}
+
+function generateReport() {
+  const today = todayISO();
+  const thisMonth = today.slice(0,7);
+  const monthCash = cashData.filter(c => c.date.startsWith(thisMonth)).reduce((s,c)=>s+c.amount,0);
+  const todayNutrition = getTodayNutrition();
+  const nutTotals = calcTotals(todayNutrition);
+  const rates = window.exchangeRates || {};
+
+  let report = `📊 *Günlük Rapor - ${today}*\n\n`;
+  report += `💰 *Kasa*\n`;
+  report += `• Bugün: ${cashData.filter(c=>c.date===today).reduce((s,c)=>s+c.amount,0).toFixed(2)} TL\n`;
+  report += `• Bu Ay Toplam: ${monthCash.toFixed(2)} TL\n\n`;
+  report += `🍽️ *Beslenme*\n`;
+  report += `• Kalori: ${nutTotals.cal.toFixed(0)} kcal\n`;
+  report += `• P: ${nutTotals.p.toFixed(1)}g | Y: ${nutTotals.f.toFixed(1)}g | K: ${nutTotals.c.toFixed(1)}g\n\n`;
+  if(rates.usdtry) {
+    report += `💱 *Kurlar*\n`;
+    report += `• USD/TRY: ${rates.usdtry.toFixed(4)}\n`;
+    report += `• EUR/TRY: ${rates.eurtry.toFixed(4)}\n`;
+    report += `• TRY/RUB: ${rates.tryrub.toFixed(4)}\n`;
+  }
+  $('whatsappReport').value = report;
+}
+
+function sendWhatsAppReport() {
+  const text = encodeURIComponent($('whatsappReport').value || generateReport() || '');
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+}
+
+// ===== DÖVİZ ÇEVİRİCİ =====
+function convertCurrency(from) {
+  const rates = window.exchangeRates || {};
+  if (!rates.usdtry || !rates.eurtry || !rates.tryrub) return;
+
+  const usdtry = rates.usdtry;
+  const eurtry = rates.eurtry;
+  const tryrub = rates.tryrub;
+
+  let tryVal = 0;
+  if (from === 'try') {
+    tryVal = +$('conv-try').value || 0;
+  } else if (from === 'usd') {
+    const usd = +$('conv-usd').value || 0;
+    tryVal = usd * usdtry;
+  } else if (from === 'eur') {
+    const eur = +$('conv-eur').value || 0;
+    tryVal = eur * eurtry;
+  } else if (from === 'rub') {
+    const rub = +$('conv-rub').value || 0;
+    tryVal = rub / tryrub;
+  }
+
+  if (from !== 'try') $('conv-try').value = tryVal.toFixed(2);
+  if (from !== 'usd') $('conv-usd').value = (tryVal / usdtry).toFixed(2);
+  if (from !== 'eur') $('conv-eur').value = (tryVal / eurtry).toFixed(2);
+  if (from !== 'rub') $('conv-rub').value = (tryVal * tryrub).toFixed(2);
+}
+
+// ===== GÜNLÜK KASA RUBLE RAPORU =====
+function updateDailyRubleReport() {
+  const rates = window.exchangeRates || {};
+  if (!rates.tryrub) {
+    $('dailyTryRub').textContent = 'Kur yok';
+    $('monthlyTryRub').textContent = 'Kur yok';
+    return;
+  }
+
+  const today = todayISO();
+  const todayTotal = cashData.filter(c => c.date === today).reduce((s, c) => s + c.amount, 0);
+  const thisMonth = today.slice(0, 7);
+  const monthTotal = cashData.filter(c => c.date.startsWith(thisMonth)).reduce((s, c) => s + c.amount, 0);
+
+  const tryrub = rates.tryrub;
+  const dailyRub = todayTotal * tryrub;
+  const monthlyRub = monthTotal * tryrub;
+
+  $('dailyTryRub').textContent = formatNum(dailyRub, 2) + ' RUB';
+  $('monthlyTryRub').textContent = formatNum(monthlyRub, 2) + ' RUB';
+
+  // Raporu textarea'ya da yaz (WhatsApp/kopyala için)
+  let report = `📊 *Günlük Kasa Ruble Raporu - ${today}*\n\n`;
+  report += `💱 Kur: 1 TRY = ${tryrub.toFixed(4)} RUB\n\n`;
+  report += `💰 *Bugünkü Toplam*\n`;
+  report += `• ${formatTRY(todayTotal)} = ${formatNum(dailyRub, 2)} RUB\n\n`;
+  report += `📅 *Bu Ay Toplam*\n`;
+  report += `• ${formatTRY(monthTotal)} = ${formatNum(monthlyRub, 2)} RUB\n`;
+  $('dailyRubleReport').value = report;
+}
+
+function sendDailyRubleReport() {
+  const text = encodeURIComponent($('dailyRubleReport').value || '');
+  if (!text) return showToast('Önce raporu yenileyin', true);
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+}
+
+function copyDailyRubleReport() {
+  const text = $('dailyRubleReport').value;
+  if (!text) return showToast('Önce raporu yenileyin', true);
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Rapor kopyalandı');
+  }).catch(() => {
+    showToast('Kopyalama başarısız', true);
+  });
+}
+
+// ===== GÖREVLER =====
+const PRIORITY_POINTS = { 'Kritik': 3, 'Önemli': 2, 'Rutin': 1 };
+const PRIORITY_BADGE = { 'Kritik': 'badge-red', 'Önemli': 'badge-yellow', 'Rutin': 'badge-green' };
+
+function parseTime(str) {
+  if (!str || !str.includes(':')) return null;
+  const parts = str.split(':').map(Number);
+  if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return null;
+  return parts[0] * 60 + parts[1];
+}
+
+function formatDuration(mins) {
+  mins = Math.max(0, Math.round(mins));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h + 's ' + m + 'dk';
+}
+
+function updateGorevClock() {
+  const wake = parseTime(gorevSettings.wakeTime);
+  const sleep = parseTime(gorevSettings.sleepTime);
+  const awakeEl = $('awakeDuration');
+  const countEl = $('sleepCountdown');
+  if (!awakeEl || !countEl) return;
+  if (wake == null || sleep == null) {
+    awakeEl.textContent = '-';
+    countEl.textContent = '-';
+    return;
+  }
+  let awake = sleep - wake;
+  if (awake < 0) awake += 1440;
+  awakeEl.textContent = formatDuration(awake);
+
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  let diff = sleep - nowMins;
+  if (diff < 0) diff += 1440;
+  const totalSec = Math.floor(diff * 60);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  countEl.textContent = h + 's ' + m + 'dk ' + s + 'sn';
+}
+
+function updateGorevSettings() {
+  gorevSettings.wakeTime = $('wakeTime').value;
+  gorevSettings.sleepTime = $('sleepTime').value;
+  save(STORAGE_KEYS.gorevSettings, gorevSettings);
+  updateGorevClock();
+}
+
+function renderGorevler() {
+  if ($('wakeTime')) $('wakeTime').value = gorevSettings.wakeTime || '';
+  if ($('sleepTime')) $('sleepTime').value = gorevSettings.sleepTime || '';
+
+  const sorted = [...gorevlerData].sort((a, b) => {
+    const ta = parseTime(a.time); const tb = parseTime(b.time);
+    return (ta == null ? 9999 : ta) - (tb == null ? 9999 : tb);
+  });
+
+  const listEl = $('gorevList');
+  if (listEl) {
+    listEl.innerHTML = sorted.map(t => {
+      const idx = gorevlerData.indexOf(t);
+      const badge = PRIORITY_BADGE[t.priority] || 'badge-purple';
+      return '<div class="todo-item ' + (t.done ? 'completed' : '') + '" onclick="toggleGorev(' + idx + ')">' +
+        '<span class="badge ' + badge + '">' + t.priority + '</span>' +
+        '<span style="font-family:monospace;font-size:0.8rem;color:var(--accent);">' + (t.time || '--:--') + '</span>' +
+        '<span class="todo-text">' + t.name + '</span>' +
+        '<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteGorev(' + idx + ')">Sil</button>' +
+        '</div>';
+    }).join('') || '<div class="search-empty">Görev yok.</div>';
+  }
+
+  let totalPts = 0, donePts = 0;
+  gorevlerData.forEach(t => {
+    const p = PRIORITY_POINTS[t.priority] || 1;
+    totalPts += p;
+    if (t.done) donePts += p;
+  });
+  const score = totalPts > 0 ? Math.round(donePts / totalPts * 100) : 0;
+  if ($('verimScore')) $('verimScore').textContent = '%' + score;
+  const bar = $('verimBar');
+  if (bar) {
+    bar.style.width = score + '%';
+    bar.style.background = score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)';
+  }
+
+  updateGorevClock();
+  renderRutines();
+  initNotificationSettings();
+}
+
+function addGorev() {
+  const name = $('gorevName').value.trim();
+  const time = $('gorevTime').value;
+  const priority = $('gorevPriority').value;
+  if (!name) return showToast('Görev adı gerekli', true);
+  if (!time) return showToast('Saat gerekli', true);
+  gorevlerData.push({ id: Date.now() + Math.random(), name, time, priority, done: false });
+  save(STORAGE_KEYS.gorevler, gorevlerData);
+  $('gorevName').value = '';
+  renderGorevler();
+  showToast('Görev eklendi');
+}
+
+function toggleGorev(index) {
+  if (index >= 0 && index < gorevlerData.length) {
+    gorevlerData[index].done = !gorevlerData[index].done;
+    save(STORAGE_KEYS.gorevler, gorevlerData);
+    renderGorevler();
+  }
+}
+
+function deleteGorev(index) {
+  if (index >= 0 && index < gorevlerData.length) {
+    gorevlerData.splice(index, 1);
+    save(STORAGE_KEYS.gorevler, gorevlerData);
+    renderGorevler();
+    showToast('Görev silindi');
+  }
+}
+
+// ===== RUTİNLER =====
+function checkAndResetRutines() {
+  const today = todayISO();
+  const storedDate = localStorage.getItem('panel_rutines_date');
+  if (storedDate !== today) {
+    rutinesData.forEach(r => r.done = false);
+    save(STORAGE_KEYS.rutines, rutinesData);
+    localStorage.setItem('panel_rutines_date', today);
+  }
+}
+
+function renderRutines() {
+  checkAndResetRutines();
+  
+  const listEl = $('rutineList');
+  if (!listEl) return;
+  
+  listEl.innerHTML = rutinesData.map((r, idx) => `
+    <div class="todo-item ${r.done ? 'completed' : ''}" style="position:relative;">
+      <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleRutine(${idx})" style="width:20px;height:20px;cursor:pointer;">
+      <span class="todo-text" style="flex:1;${r.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${r.name}</span>
+      ${r.done ? '<span class="badge badge-green" style="margin-left:8px;">Yapıldı</span>' : ''}
+      <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteRutine(${idx})">Sil</button>
+    </div>
+  `).join('') || '<div class="search-empty">Rutin yok. Yukarıdan ekleyin.</div>';
+  
+  updateRutineProgress();
+}
+
+function updateRutineProgress() {
+  const total = rutinesData.length;
+  const done = rutinesData.filter(r => r.done).length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  
+  const bar = $('rutineProgressBar');
+  const text = $('rutineProgressText');
+  
+  if (bar) {
+    bar.style.width = pct + '%';
+    bar.style.background = pct === 100 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--accent)';
+  }
+  if (text) text.textContent = `${done} / ${total} (%${pct})`;
+}
+
+function addRutine() {
+  const name = $('rutineName').value.trim();
+  if (!name) return showToast('Rutin adı gerekli', true);
+  
+  rutinesData.push({ id: Date.now() + Math.random(), name, done: false });
+  save(STORAGE_KEYS.rutines, rutinesData);
+  $('rutineName').value = '';
+  renderRutines();
+  showToast('Rutin eklendi');
+}
+
+function toggleRutine(index) {
+  if (index >= 0 && index < rutinesData.length) {
+    rutinesData[index].done = !rutinesData[index].done;
+    save(STORAGE_KEYS.rutines, rutinesData);
+    renderRutines();
+  }
+}
+
+function deleteRutine(index) {
+  if (index >= 0 && index < rutinesData.length) {
+    rutinesData.splice(index, 1);
+    save(STORAGE_KEYS.rutines, rutinesData);
+    renderRutines();
+    showToast('Rutin silindi');
+  }
+}
+
+function resetAllRutines() {
+  if (!rutinesData.length) return showToast('Rutin yok', true);
+  if (!confirm('Tüm rutin tikleri sıfırlanacak. Emin misiniz?')) return;
+  
+  rutinesData.forEach(r => r.done = false);
+  save(STORAGE_KEYS.rutines, rutinesData);
+  localStorage.setItem('panel_rutines_date', todayISO());
+  renderRutines();
+  showToast('Tüm tikler sıfırlandı');
+}
+
+// ===== BİLDİRİM SİSTEMİ =====
+const NOTIFICATION_STORAGE_KEY = 'panel_notification_settings';
+
+function loadNotificationSettings() {
+  try {
+    const data = localStorage.getItem(NOTIFICATION_STORAGE_KEY);
+    return data ? JSON.parse(data) : { telegramToken: '', telegramChatId: '', groqApiKey: '' };
+  } catch { return { telegramToken: '', telegramChatId: '', groqApiKey: '' }; }
+}
+
+function saveNotificationSettings(settings) {
+  localStorage.setItem(NOTIFICATION_STORAGE_KEY, JSON.stringify(settings));
+}
+
+function initNotificationSettings() {
+  const settings = loadNotificationSettings();
+  if ($('telegramToken')) $('telegramToken').value = settings.telegramToken || '';
+  if ($('telegramChatId')) $('telegramChatId').value = settings.telegramChatId || '';
+  if ($('groqApiKey')) $('groqApiKey').value = settings.groqApiKey || '';
+  requestNotificationPermission();
+}
+
+function saveTelegramSettings() {
+  const token = $('telegramToken')?.value?.trim() || '';
+  const chatId = $('telegramChatId')?.value?.trim() || '';
+const groqApiKey = $('groqApiKey')?.value?.trim() || '';
+  saveNotificationSettings({ telegramToken: token, telegramChatId: chatId, groqApiKey });
+  showToast('Telegram ayarları kaydedildi');
+}
+
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+}
+
+function playAlarmSound() {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    
+    // Create a more complex alarm sound: oscillating tone with multiple harmonics
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.3;
+    masterGain.connect(audioCtx.destination);
+    
+    // Main oscillator - pulsing tone
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = 'square';
+    osc1.frequency.setValueAtTime(800, now);
+    osc1.frequency.exponentialRampToValueAtTime(600, now + 0.5);
+    osc1.frequency.exponentialRampToValueAtTime(800, now + 1);
+    osc1.frequency.exponentialRampToValueAtTime(600, now + 1.5);
+    osc1.frequency.exponentialRampToValueAtTime(800, now + 2);
+    
+    const gain1 = audioCtx.createGain();
+    gain1.gain.setValueAtTime(0.5, now);
+    gain1.gain.exponentialRampToValueAtTime(0.01, now + 2.5);
+    osc1.connect(gain1).connect(masterGain);
+    
+    // Second oscillator - higher harmonic
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = 'sawtooth';
+    osc2.frequency.setValueAtTime(1200, now);
+    osc2.frequency.exponentialRampToValueAtTime(1000, now + 0.5);
+    osc2.frequency.exponentialRampToValueAtTime(1200, now + 1);
+    osc2.frequency.exponentialRampToValueAtTime(1000, now + 1.5);
+    osc2.frequency.exponentialRampToValueAtTime(1200, now + 2);
+    
+    const gain2 = audioCtx.createGain();
+    gain2.gain.setValueAtTime(0.2, now);
+    gain2.gain.exponentialRampToValueAtTime(0.01, now + 2.5);
+    osc2.connect(gain2).connect(masterGain);
+    
+    // Third oscillator - lower harmonic for richness
+    const osc3 = audioCtx.createOscillator();
+    osc3.type = 'triangle';
+    osc3.frequency.setValueAtTime(400, now);
+    osc3.frequency.exponentialRampToValueAtTime(300, now + 0.5);
+    osc3.frequency.exponentialRampToValueAtTime(400, now + 1);
+    osc3.frequency.exponentialRampToValueAtTime(300, now + 1.5);
+    osc3.frequency.exponentialRampToValueAtTime(400, now + 2);
+    
+    const gain3 = audioCtx.createGain();
+    gain3.gain.setValueAtTime(0.15, now);
+    gain3.gain.exponentialRampToValueAtTime(0.01, now + 2.5);
+    osc3.connect(gain3).connect(masterGain);
+    
+    osc1.start(now);
+    osc2.start(now);
+    osc3.start(now);
+    osc1.stop(now + 2.5);
+    osc2.stop(now + 2.5);
+    osc3.stop(now + 2.5);
+    
+    // Repeat the alarm 3 times with pauses
+    for (let i = 1; i < 3; i++) {
+      const delay = i * 3;
+      const osc1r = audioCtx.createOscillator();
+      osc1r.type = 'square';
+      osc1r.frequency.setValueAtTime(800, now + delay);
+      osc1r.frequency.exponentialRampToValueAtTime(600, now + delay + 0.5);
+      osc1r.frequency.exponentialRampToValueAtTime(800, now + delay + 1);
+      osc1r.frequency.exponentialRampToValueAtTime(600, now + delay + 1.5);
+      osc1r.frequency.exponentialRampToValueAtTime(800, now + delay + 2);
+      const gain1r = audioCtx.createGain();
+      gain1r.gain.setValueAtTime(0.5, now + delay);
+      gain1r.gain.exponentialRampToValueAtTime(0.01, now + delay + 2.5);
+      osc1r.connect(gain1r).connect(masterGain);
+      osc1r.start(now + delay);
+      osc1r.stop(now + delay + 2.5);
+      
+      const osc2r = audioCtx.createOscillator();
+      osc2r.type = 'sawtooth';
+      osc2r.frequency.setValueAtTime(1200, now + delay);
+      osc2r.frequency.exponentialRampToValueAtTime(1000, now + delay + 0.5);
+      osc2r.frequency.exponentialRampToValueAtTime(1200, now + delay + 1);
+      osc2r.frequency.exponentialRampToValueAtTime(1000, now + delay + 1.5);
+      osc2r.frequency.exponentialRampToValueAtTime(1200, now + delay + 2);
+      const gain2r = audioCtx.createGain();
+      gain2r.gain.setValueAtTime(0.2, now + delay);
+      gain2r.gain.exponentialRampToValueAtTime(0.01, now + delay + 2.5);
+      osc2r.connect(gain2r).connect(masterGain);
+      osc2r.start(now + delay);
+      osc2r.stop(now + delay + 2.5);
+      
+      const osc3r = audioCtx.createOscillator();
+      osc3r.type = 'triangle';
+      osc3r.frequency.setValueAtTime(400, now + delay);
+      osc3r.frequency.exponentialRampToValueAtTime(300, now + delay + 0.5);
+      osc3r.frequency.exponentialRampToValueAtTime(400, now + delay + 1);
+      osc3r.frequency.exponentialRampToValueAtTime(300, now + delay + 1.5);
+      osc3r.frequency.exponentialRampToValueAtTime(400, now + delay + 2);
+      const gain3r = audioCtx.createGain();
+      gain3r.gain.setValueAtTime(0.15, now + delay);
+      gain3r.gain.exponentialRampToValueAtTime(0.01, now + delay + 2.5);
+      osc3r.connect(gain3r).connect(masterGain);
+      osc3r.start(now + delay);
+      osc3r.stop(now + delay + 2.5);
+    }
+  } catch (e) {
+    console.error('Alarm sesi çalınamadı:', e);
+    // Fallback: simple beep using Audio element
+    try {
+      const beep = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAA');
+      beep.volume = 0.5;
+      beep.play().catch(() => {});
+    } catch {}
+  }
+}
+
+function showDesktopNotification(task) {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+  
+  const notification = new Notification('⏰ Görev Zamanı!', {
+    body: `${task.time} - ${task.name} (${task.priority})`,
+    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⏰</text></svg>',
+    tag: 'gorev-alarm-' + task.id,
+    requireInteraction: true,
+    silent: false
+  });
+  
+  notification.onclick = () => {
+    window.focus();
+    notification.close();
+  };
+  
+  // Auto-close after 30 seconds
+  setTimeout(() => notification.close(), 30000);
+}
+
+function showAlertWindow(task) {
+  // Remove any existing alert window
+  const existing = document.getElementById('gorevAlertWindow');
+  if (existing) existing.remove();
+  
+  const alertDiv = document.createElement('div');
+  alertDiv.id = 'gorevAlertWindow';
+  alertDiv.style.cssText = `
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 10000; background: var(--card-bg); border: 3px solid var(--danger);
+    border-radius: 16px; padding: 32px; max-width: 90vw; width: 480px;
+    box-shadow: 0 0 60px rgba(248, 81, 73, 0.5), 0 20px 60px rgba(0,0,0,0.7);
+    animation: alertPulse 1s infinite alternate;
+    font-family: inherit;
+  `;
+  
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes alertPulse {
+      from { box-shadow: 0 0 40px rgba(248, 81, 73, 0.4), 0 20px 60px rgba(0,0,0,0.7); border-color: var(--danger); }
+      to { box-shadow: 0 0 80px rgba(248, 81, 73, 0.8), 0 20px 60px rgba(0,0,0,0.7); border-color: #ff6b6b; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      25% { transform: translate(-50%, -50%) rotate(-2deg); }
+      75% { transform: translate(-50%, -50%) rotate(2deg); }
+    }
+  `;
+  document.head.appendChild(style);
+  
+  const badgeClass = PRIORITY_BADGE[task.priority] || 'badge-purple';
+  
+  alertDiv.innerHTML = `
+    <div style="text-align:center;">
+      <div style="font-size:4rem;margin-bottom:16px;animation:shake 0.5s infinite;">⏰</div>
+      <h2 style="color:var(--danger);margin-bottom:8px;font-size:1.5rem;">Görev Zamanı Geldi!</h2>
+      <div style="display:inline-flex;align-items:center;gap:12px;padding:12px 20px;background:var(--bg);border-radius:12px;margin-bottom:20px;border:1px solid var(--border);">
+        <span class="badge ${badgeClass}" style="font-size:0.85rem;padding:6px 14px;">${task.priority}</span>
+        <span style="font-family:monospace;font-size:1.25rem;color:var(--accent);font-weight:700;">${task.time}</span>
+      </div>
+      <p style="font-size:1.1rem;color:var(--text);margin-bottom:24px;line-height:1.5;">${task.name}</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button id="alertDoneBtn" class="btn btn-success" style="padding:12px 28px;font-size:1rem;">✅ Yapıldı İşaretle</button>
+        <button id="alertSnoozeBtn" class="btn btn-secondary" style="padding:12px 28px;font-size:1rem;">😴 5 dk Ertele</button>
+        <button id="alertCloseBtn" class="btn btn-danger" style="padding:12px 28px;font-size:1rem;">Kapat</button>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(alertDiv);
+  
+  // Add event listeners
+  document.getElementById('alertDoneBtn').onclick = () => {
+    const idx = gorevlerData.findIndex(t => t.id === task.id);
+    if (idx >= 0) {
+      gorevlerData[idx].done = true;
+      save(STORAGE_KEYS.gorevler, gorevlerData);
+      renderGorevler();
+    }
+    alertDiv.remove();
+    showToast('Görev tamamlandı olarak işaretlendi');
+  };
+  
+  document.getElementById('alertSnoozeBtn').onclick = () => {
+    // Snooze for 5 minutes - add a temporary reminder
+    const snoozeTime = new Date(Date.now() + 5 * 60 * 1000);
+    const snoozeTask = { ...task, id: task.id + '_snooze', originalId: task.id, snoozed: true };
+    snoozeTasks.push(snoozeTask);
+    alertDiv.remove();
+    showToast('5 dakika ertelendi');
+  };
+  
+  document.getElementById('alertCloseBtn').onclick = () => {
+    alertDiv.remove();
+  };
+  
+  // Auto-close after 60 seconds
+  setTimeout(() => {
+    if (alertDiv.parentNode) alertDiv.remove();
+  }, 60000);
+}
+
+async function sendTelegramMessage(task) {
+  const settings = loadNotificationSettings();
+  const token = (settings.telegramToken || '').trim();
+  const chatId = (settings.telegramChatId || '').trim();
+  if (!token || !chatId) return;
+  
+  const priorityEmoji = { 'Kritik': '🔴', 'Önemli': '🟡', 'Rutin': '🟢' };
+  const emoji = priorityEmoji[task.priority] || '⚪';
+  
+  const message = `${emoji} <b>Görev Zamanı!</b>\n\n` +
+    `⏰ <b>Saat:</b> ${task.time}\n` +
+    `📋 <b>Görev:</b> ${task.name}\n` +
+    `🏷 <b>Öncelik:</b> ${task.priority}\n\n` +
+    `[GOREV] ${task.name} görevini yapıyor musun? Ne yaptın?`;
+  
+  const keyboard = {
+    inline_keyboard: [
+      [
+        { text: '✅ Yaptım', callback_data: 'done_' + task.id },
+        { text: '🔄 Yapıyorum', callback_data: 'doing_' + task.id }
+      ],
+      [
+        { text: '⏳ 15 dk Ertele', callback_data: 'snooze_' + task.id }
+      ]
+    ]
+  };
+  
+  const query = `chat_id=${encodeURIComponent(chatId)}&text=${encodeURIComponent(message)}&parse_mode=${encodeURIComponent('HTML')}&reply_markup=${encodeURIComponent(JSON.stringify(keyboard))}`;
+  const url = `https://api.telegram.org/bot${token}/sendMessage?${query}`;
+  
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    showToast(data.ok ? 'Telegram mesajı gönderildi' : (data.description || 'Telegram hatası'), !data.ok);
+  } catch (e) {
+    try {
+      const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(url);
+      const res = await fetch(proxyUrl);
+      const data = await res.json();
+      showToast(data.ok ? 'Telegram mesajı gönderildi' : (data.description || 'Telegram hatası'), !data.ok);
+    } catch (e2) {
+      console.error('Telegram bağlantı hatası:', e2);
+      showToast('Telegram bağlantı hatası: ' + e2.message, true);
+    }
+  }
+}
+
+let tgOffset = 0;
+async function tgFetch(path, token) {
+  const url = `https://api.telegram.org/bot${token}/${path}`;
+  try {
+    const res = await fetch(url);
+    return await res.json();
+  } catch (e) {
+    try {
+      const res = await fetch('https://corsproxy.io/?' + encodeURIComponent(url));
+      return await res.json();
+    } catch (e2) { return null; }
+  }
+}
+async function tgPollUpdates() {
+  const settings = loadNotificationSettings();
+  const token = (settings.telegramToken || '').trim();
+  const chatId = (settings.telegramChatId || '').trim();
+  if (!token || !chatId) return;
+  const data = await tgFetch('getUpdates?offset=' + tgOffset + '&timeout=0', token);
+  if (!data || !data.ok) return;
+  const results = data.result || [];
+  for (const u of results) {
+    tgOffset = u.update_id + 1;
+    // callback query (button press)
+    if (u.callback_query) {
+      const cb = u.callback_query;
+      const cbData = cb.data || '';
+      const msgChat = cb.message && cb.message.chat ? cb.message.chat.id : null;
+      if (String(msgChat) !== String(chatId)) continue;
+      if (cbData.startsWith('done_')) {
+        const taskId = cbData.slice(5);
+        const idx = gorevlerData.findIndex(t => String(t.id) === String(taskId));
+        if (idx >= 0) {
+          gorevlerData[idx].done = true;
+          save(STORAGE_KEYS.gorevler, gorevlerData);
+          renderGorevler();
+          await tgFetch('sendMessage?chat_id=' + encodeURIComponent(chatId) + '&text=' + encodeURIComponent('✅ Görev tamamlandı olarak işaretlendi: ' + gorevlerData[idx].name), token);
+        }
+      } else if (cbData.startsWith('doing_')) {
+        const taskId = cbData.slice(6);
+        await tgFetch('sendMessage?chat_id=' + encodeURIComponent(chatId) + '&text=' + encodeURIComponent('🔄 Devam ediyor...'), token);
+      } else if (cbData.startsWith('snooze_')) {
+        const taskId = cbData.slice(7);
+        await tgFetch('sendMessage?chat_id=' + encodeURIComponent(chatId) + '&text=' + encodeURIComponent('⏳ 15 dakika ertelendi.'), token);
+      }
+      // answer callback
+      await tgFetch('answerCallbackQuery?callback_query_id=' + cb.id, token);
+    }
+    // message text /durum
+    if (u.message && u.message.text) {
+      const text = u.message.text.trim();
+      const fromChat = u.message.chat ? u.message.chat.id : null;
+      if (String(fromChat) !== String(chatId)) continue;
+if (text === '/durum') {
+         let totalPts = 0, donePts = 0;
+         gorevlerData.forEach(t => { const p = PRIORITY_POINTS[t.priority] || 1; totalPts += p; if (t.done) donePts += p; });
+         const score = totalPts > 0 ? Math.round(donePts / totalPts * 100) : 0;
+         const pending = gorevlerData.filter(t => !t.done).map(t => `${t.time} ${t.name}`).join('\n') || 'Yok';
+         const reply = `📊 Verimlilik: %${score}\n\nBekleyen görevler:\n${pending}`;
+         await tgFetch('sendMessage?chat_id=' + encodeURIComponent(chatId) + '&text=' + encodeURIComponent(reply), token);
+       } else {
+         const settings = loadNotificationSettings();
+         const groqKey = (settings.groqApiKey || '').trim();
+         if (groqKey) {
+           try {
+             // build context
+             const totalPts = gorevlerData.reduce((s,t)=>s+(PRIORITY_POINTS[t.priority]||1),0);
+             const donePts = gorevlerData.filter(t=>t.done).reduce((s,t)=>s+(PRIORITY_POINTS[t.priority]||1),0);
+             const score = totalPts>0?Math.round(donePts/totalPts*100):0;
+             const tasks = gorevlerData.map(t=>`${t.time} ${t.name} [${t.priority}] ${t.done?'(tamamlandı)':'(bekliyor)'}`).join('; ') || 'Yok';
+             const routines = rutinesData.map(r=>`${r.name}${r.done?' (yapıldı)':''}`).join(', ') || 'Yok';
+             const wake = gorevSettings.wakeTime || '?';
+             const sleep = gorevSettings.sleepTime || '?';
+             // nutrition summary
+             const nutItems = nutritionData.filter(n=>n.date===todayISO());
+             const t = calcTotals(nutItems);
+             const cashToday = cashData.filter(c=>c.date===todayISO()).reduce((s,c)=>s+(+c.amount||0),0);
+              const nowSaat = new Date().toLocaleTimeString('tr-TR');
+              const nowTarih = new Date().toLocaleDateString('tr-TR');
+              const systemPrompt = `Sen Turkce konusan samimi ve akilli bir asistansin. Su anki saat: ${nowSaat}. Bugunun tarihi: ${nowTarih}. Kullanici bilgileri: Gorevler: ${tasks}. Rutinler: ${routines}. Uyanis: ${wake}, Yatis: ${sleep}. Verimlilik skoru: %${score}. Gunluk beslenme: kalori ${Math.round(t.cal)} kcal, protein ${t.p.toFixed(1)}g, yag ${t.f.toFixed(1)}g, karb ${t.c.toFixed(1)}g, su ${Math.round(t.water)}ml. Gunluk kasa: ${cashToday.toFixed(2)} TL. Saat sorulursa yukaridaki su anki saati soyle. Normal sohbette 1-2 cumle kisa, kanka gibi cevap ver. Markdown tablosu kullanma. Bu bilgileri kullanarak kullaniciya yardimci ol.`;
+              const requestBody = JSON.stringify({model:'openai/gpt-oss-120b', messages:[{role:'system',content:systemPrompt},{role:'user',content:text}], temperature:0.7, tools:[{type:'browser_search'}]});
+      const requestBodyNoTools = JSON.stringify({model:'openai/gpt-oss-120b', messages:[{role:'system',content:systemPrompt},{role:'user',content:text}], temperature:0.7});
+      const requestHeaders = {'Authorization':'Bearer '+(groqKey||'').trim(),'Content-Type':'application/json'};
+      const directUrl = 'https://api.groq.com/openai/v1/chat/completions';
+      let res = null;
+      let fetchErr = null;
+      try {
+        res = await fetch(directUrl, { method:'POST', headers:requestHeaders, body:requestBody });
+      } catch (netErr) {
+        fetchErr = netErr;
+        console.warn('Dogrudan Groq istegi basarisiz, CORS proxy uzerinden deneniyor:', netErr);
+        try {
+          const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(directUrl);
+          res = await fetch(proxyUrl, { method:'POST', headers:requestHeaders, body:requestBody });
+        } catch (proxyErr) {
+          fetchErr = proxyErr;
+          res = null;
+        }
+      }
+      if (!res || !res.ok) {
+        try {
+          res = await fetch(directUrl, { method:'POST', headers:requestHeaders, body:requestBodyNoTools });
+        } catch (netErr2) {
+          console.warn('Tools olmadan Groq istegi basarisiz:', netErr2);
+          try {
+            const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent(directUrl);
+            res = await fetch(proxyUrl, { method:'POST', headers:requestHeaders, body:requestBodyNoTools });
+          } catch (proxyErr2) {
+            fetchErr = proxyErr2;
+            res = null;
+          }
+        }
+      }
+      let reply;
+      if (res && res.ok) {
+        const j = await res.json();
+        reply = j?.choices?.[0]?.message?.content;
+      }
+      if (!reply) {
+        let detail = '';
+        if (fetchErr) {
+          detail = 'HTTP hata kodu: yok (ag hatasi) - ' + (fetchErr?.message || String(fetchErr));
+        } else if (res && !res.ok) {
+          let errBody = '';
+          try { errBody = await res.text(); } catch (_) {}
+          detail = 'HTTP ' + res.status + ' ' + res.statusText + (errBody ? ' - ' + errBody.slice(0, 300) : '');
+        } else if (res) {
+          detail = 'Yanıt boş veya beklenen formatta değil.';
+        } else {
+          detail = 'Sunucudan yanıt alınamadı.';
+        }
+        reply = 'Groq AI hatası: ' + detail;
+      }
+              await tgFetch('sendMessage?chat_id=' + encodeURIComponent(chatId) + '&text=' + encodeURIComponent(reply), token);
+            } catch(e){
+              console.error(e);
+              const errMsg = 'Groq AI hatası: ' + (e?.message || String(e));
+              try { await tgFetch('sendMessage?chat_id=' + encodeURIComponent(chatId) + '&text=' + encodeURIComponent(errMsg), token); } catch(_) {}
+            }
+         }
+       }
+    }
+  }
+}
+setInterval(tgPollUpdates, 5000);
+
+const snoozeTasks = [];
+const triggeredTasksToday = new Set();
+
+function checkGorevAlarms() {
+  const now = new Date();
+  const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+  const today = todayISO();
+  
+  // Check snoozed tasks first
+  for (let i = snoozeTasks.length - 1; i >= 0; i--) {
+    const st = snoozeTasks[i];
+    const stTime = st.time;
+    if (stTime === currentTime) {
+      snoozeTasks.splice(i, 1);
+      triggerTaskAlarm(st);
+    }
+  }
+  
+  // Check regular tasks
+  gorevlerData.forEach(task => {
+    if (task.done) return;
+    if (task.time !== currentTime) return;
+    
+    const triggerKey = `${today}-${task.id}`;
+    if (triggeredTasksToday.has(triggerKey)) return;
+    
+    triggeredTasksToday.add(triggerKey);
+    triggerTaskAlarm(task);
+  });
+  
+  // Clean up old triggered tasks (keep only today's)
+  for (const key of triggeredTasksToday) {
+    if (!key.startsWith(today)) {
+      triggeredTasksToday.delete(key);
+    }
+  }
+}
+
+function triggerTaskAlarm(task) {
+  // Play alarm sound
+  playAlarmSound();
+  
+  // Show desktop notification
+  showDesktopNotification(task);
+  
+  // Show alert window
+  showAlertWindow(task);
+  
+  // Send Telegram message
+  sendTelegramMessage(task);
+  
+  showToast(`⏰ Alarm: ${task.time} - ${task.name}`);
+}
+
+function testNotification() {
+  // Request permission if needed
+  requestNotificationPermission();
+  
+  // Test sound
+  playAlarmSound();
+  
+  // Test desktop notification
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('🔔 Test Bildirimi', {
+      body: 'Bildirim sistemi çalışıyor!',
+      tag: 'test-notification',
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔔</text></svg>'
+    });
+  } else if ('Notification' in window && Notification.permission !== 'denied') {
+    Notification.requestPermission().then(perm => {
+      if (perm === 'granted') {
+        new Notification('🔔 Test Bildirimi', {
+          body: 'Bildirim sistemi çalışıyor!',
+          tag: 'test-notification'
+        });
+      }
+    });
+  }
+  
+  // Test alert window
+  const testTask = { id: 'test_' + Date.now(), name: 'Test Görevi', time: new Date().toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit'}), priority: 'Kritik' };
+  showAlertWindow(testTask);
+  
+  // Test Telegram
+  const settings = loadNotificationSettings();
+  const token = (settings.telegramToken || '').trim();
+  const chatId = (settings.telegramChatId || '').trim();
+  if (token && chatId) {
+    const message = '🔔 <b>Test Mesajı</b>\n\nBildirim sisteminiz çalışıyor!';
+    const query = `chat_id=${encodeURIComponent(chatId)}&text=${encodeURIComponent(message)}&parse_mode=${encodeURIComponent('HTML')}`;
+    const url = `https://api.telegram.org/bot${token}/sendMessage?${query}`;
+    fetch(url)
+      .then(res => res.json())
+      .then(data => showToast(data.ok ? 'Test Telegram mesajı gönderildi' : (data.description || 'Telegram hatası'), !data.ok))
+      .catch(() => {
+        fetch('https://corsproxy.io/?' + encodeURIComponent(url))
+          .then(res => res.json())
+          .then(data => showToast(data.ok ? 'Test Telegram mesajı gönderildi' : (data.description || 'Telegram hatası'), !data.ok))
+          .catch(() => showToast('Telegram bağlantı hatası', true));
+      });
+  }
+  
+  showToast('Test bildirimi gönderildi');
+}
+
+// Initialize notification settings on app start
+document.addEventListener('DOMContentLoaded', () => {
+  initNotificationSettings();
+});
+
+// Add task alarm checker to the existing clock interval
+setInterval(checkGorevAlarms, 1000);
+setInterval(updateGorevClock, 1000);
+
+// ===== YEDEK AL/YÜKLE =====
+function exportData() {
+  const data = {
+    nutrition: nutritionData, cash: cashData,
+    commission: commissionData,
+    quickFoods: quickFoods,
+    gorevler: gorevlerData,
+    gorevSettings: gorevSettings,
+    rutines: rutinesData,
+    exportDate: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `panel-yedek-${todayISO()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Yedek alındı');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if(data.nutrition) { nutritionData = data.nutrition; save(STORAGE_KEYS.nutrition, nutritionData); }
+        if(data.cash) { cashData = data.cash; save(STORAGE_KEYS.cash, cashData); }
+        if(data.commission) { commissionData = data.commission; save(STORAGE_KEYS.commission, commissionData); }
+        if(data.quickFoods) { quickFoods = data.quickFoods; save(STORAGE_KEYS.quickFoods, quickFoods); }
+        if(data.gorevler) { gorevlerData = data.gorevler; save(STORAGE_KEYS.gorevler, gorevlerData); }
+        if(data.gorevSettings) { gorevSettings = data.gorevSettings; save(STORAGE_KEYS.gorevSettings, gorevSettings); }
+        if(data.rutines) { rutinesData = data.rutines; save(STORAGE_KEYS.rutines, rutinesData); }
+        renderAll(); showToast('Yükleme başarılı');
+      } catch { showToast('Geçersiz dosya', true); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function renderAll() {
+  try { renderQuickFoods(); } catch (e) { console.error(e); }
+  try { const nd = $('nutritionDate'); if (nd) nd.value = todayISO(); } catch (e) { console.error(e); }
+  try { const cd = $('cashDate'); if (cd) cd.value = todayISO(); } catch (e) { console.error(e); }
+  try { renderNutrition(); } catch (e) { console.error(e); }
+  try { renderCash(); } catch (e) { console.error(e); }
+  try { fetchExchangeRates(); } catch (e) { console.error(e); }
+  try { renderGorevler(); } catch (e) { console.error(e); }
+  try { renderRutines(); } catch (e) { console.error(e); }
+}
+
+// Başlat
+ function initApp() {
+  try {
+    renderAll();
+    const panels = document.querySelectorAll('.tab-panel');
+    const hasActive = Array.from(panels).some(p => p.classList.contains('active'));
+    if (!hasActive && panels.length > 0) {
+      panels[panels.length - 1].classList.add('active');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
